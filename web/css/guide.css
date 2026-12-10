@@ -1,0 +1,255 @@
+/* Drawn rarity swatches: a tiny made-up card (name strip, picture window, text box). No card art.
+   Each rarity class sets the name colour, where the foil sits and which pattern it has. */
+.sw {
+  --frame: #b58a52;
+  --name-bg: #d9c39a;
+  --name: #15120c;
+  --w: 38px;
+  position: relative; display: inline-flex; flex-direction: column; align-items: stretch; flex: none; box-sizing: border-box;
+  width: var(--w); height: calc(var(--w) * 1.46); padding: calc(var(--w) * .06); gap: calc(var(--w) * .05);
+  background: var(--frame); border-radius: 3px; overflow: hidden; vertical-align: middle;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .5);
+}
+.sw-big { --w: 150px; border-radius: 8px; }
+.sw-name {
+  flex: none; height: calc(var(--w) * .17); border-radius: 1px; background: var(--name-bg); color: var(--name);
+  font: 700 5px/1 Arial, sans-serif; letter-spacing: .08em; padding: 1px 2px; overflow: hidden; white-space: nowrap;
+  display: flex; align-items: center;
+}
+.sw-big .sw-name { font-size: 15px; padding: 2px 6px; }
+.sw-art {
+  position: relative; display: block; flex: 1.25; border: 1px solid #5d4526; overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 62%, #f1d18a 0 13%, transparent 14%),
+    radial-gradient(ellipse at 50% 100%, #4e3a86 0 45%, transparent 46%),
+    linear-gradient(180deg, #27306a, #5a3d8a 60%, #2a214f);
+}
+.sw-box { position: relative; display: block; flex: .62; border: 1px solid #5d4526; background: #e6d7b6; overflow: hidden; }
+.sw-box::before { content: ""; position: absolute; inset: 14% 8%; background: repeating-linear-gradient(180deg, rgba(60, 45, 20, .45) 0 1px, transparent 1px 4px); }
+.sw-big .sw-box::before { background: repeating-linear-gradient(180deg, rgba(60, 45, 20, .4) 0 2px, transparent 2px 9px); }
+.sw-art::after, .sw-over, .sw-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.sw-over { display: block; }
+
+/* ---- building blocks */
+/* name colours */
+.sw-rare, .sw-duel-terminal-rare-parallel-rare { --name: transparent; }
+.sw-rare .sw-name, .sw-duel-terminal-rare-parallel-rare .sw-name, .sw-ghost-rare .sw-name {
+  background: linear-gradient(100deg, #f4f4f8, #8d93a6 45%, #f4f4f8 60%, #777d92), var(--name-bg);
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+.sw-ultra-rare .sw-name, .sw-ultimate-rare .sw-name, .sw-prismatic-ultimate-rare .sw-name, .sw-gold-rare .sw-name,
+.sw-gold-secret-rare .sw-name, .sw-premium-gold-rare .sw-name, .sw-ghost-gold-rare .sw-name, .sw-ultra-parallel-rare .sw-name,
+.sw-duel-terminal-ultra-parallel-rare .sw-name, .sw-ultra-pharaohs-rare .sw-name, .sw-ultra-secret-rare .sw-name {
+  background: linear-gradient(100deg, #fff0b0, #b98416 45%, #fff3c4 60%, #9a6a08), var(--name-bg);
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+.sw-secret-rare .sw-name, .sw-prismatic-secret-rare .sw-name, .sw-starlight-rare .sw-name, .sw-collectors-rare .sw-name,
+.sw-prismatic-collectors-rare .sw-name, .sw-secret-pharaohs-rare .sw-name, .sw-extra-secret-rare .sw-name,
+.sw-10000-secret-rare .sw-name, .sw-grand-master-rare .sw-name {
+  background: linear-gradient(90deg, #ff4d6d, #ffb347, #f6ef5a, #4fd67b, #47b8ff, #a06bff, #ff4dc4), #f4ecd8;
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+.sw-quarter-century-secret-rare .sw-name {
+  background: radial-gradient(circle, #fff 0 20%, transparent 22%) 0 0 / 3px 3px, linear-gradient(100deg, #f3dfae, #c9a25a 50%, #f8ecc8), #f4ecd8;
+  -webkit-background-clip: text, text, border-box; background-clip: text, text, border-box; color: transparent;
+}
+.sw-platinum-rare .sw-name, .sw-platinum-secret-rare .sw-name {
+  background: linear-gradient(100deg, #ffffff, #aeb6c2 40%, #ffffff 60%, #9aa3b2), #dfe3ea;
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+
+/* smooth foil picture: Super, Ultra and their relatives */
+.sw-super-rare .sw-art::after, .sw-ultra-rare .sw-art::after, .sw-gold-rare .sw-art::after, .sw-premium-gold-rare .sw-art::after,
+.sw-platinum-rare .sw-art::after, .sw-super-parallel-rare .sw-art::after, .sw-ultra-parallel-rare .sw-art::after,
+.sw-duel-terminal-super-parallel-rare .sw-art::after, .sw-duel-terminal-ultra-parallel-rare .sw-art::after {
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, .6) 40%, rgba(120, 230, 255, .4) 50%, rgba(255, 150, 240, .35) 58%, transparent 74%);
+}
+
+/* Secret: diagonal lines in the picture */
+.sw-secret-rare .sw-art::after, .sw-gold-secret-rare .sw-art::after, .sw-ultra-secret-rare .sw-art::after, .sw-secret-pharaohs-rare .sw-art::after {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .7) 0 1px, transparent 1px 12%),
+    linear-gradient(115deg, rgba(255, 120, 160, .35), rgba(120, 230, 255, .35) 50%, rgba(190, 140, 255, .35));
+}
+/* Prismatic Secret: square grid in the picture */
+.sw-prismatic-secret-rare .sw-art::after {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .7) 0 1px, transparent 1px 14%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .7) 0 1px, transparent 1px 14%),
+    linear-gradient(115deg, rgba(255, 120, 160, .35), rgba(120, 230, 255, .35) 50%, rgba(190, 140, 255, .35));
+}
+/* Starlight: the square grid over the whole card */
+.sw-starlight-rare .sw-over {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .6) 0 1px, transparent 1px 8%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .6) 0 1px, transparent 1px 11%),
+    linear-gradient(120deg, rgba(255, 120, 160, .25), rgba(120, 230, 255, .3) 45%, rgba(255, 240, 140, .25) 70%, rgba(190, 140, 255, .3));
+}
+.sw-starlight-rare { box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 0 0 1.5px #9ff0ff; }
+/* Quarter Century Secret: Secret lines over the whole card + the 25 watermark in the text box */
+.sw-quarter-century-secret-rare .sw-over {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .55) 0 1px, transparent 1px 9%),
+    linear-gradient(120deg, rgba(255, 220, 150, .3), rgba(120, 230, 255, .25) 50%, rgba(255, 170, 230, .25));
+}
+.sw-quarter-century-secret-rare .sw-box::after {
+  content: "25"; display: flex; align-items: center; justify-content: center;
+  font: 900 9px/1 Georgia, serif; color: rgba(150, 110, 40, .6); letter-spacing: -.04em;
+}
+.sw-big.sw-quarter-century-secret-rare .sw-box::after { font-size: 34px; }
+/* Platinum Secret: platinum tone, diagonal lines over the whole card */
+.sw-platinum-secret-rare { --frame: #b9bec8; }
+.sw-platinum-secret-rare .sw-over {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .75) 0 1px, transparent 1px 9%),
+    linear-gradient(120deg, rgba(235, 240, 248, .5), rgba(150, 160, 178, .35) 50%, rgba(240, 244, 250, .5));
+}
+.sw-platinum-secret-rare .sw-art { filter: saturate(.35) brightness(1.15); }
+.sw-platinum-rare { --frame: #c3c8d2; }
+.sw-platinum-rare .sw-art, .sw-platinum-rare .sw-box { border-color: #f1f4f8; }
+/* Ultimate: embossed picture and border */
+.sw-ultimate-rare .sw-art, .sw-prismatic-ultimate-rare .sw-art {
+  border: 2px ridge #d9b45a;
+  box-shadow: inset 2px 2px 3px rgba(255, 255, 255, .55), inset -2px -2px 3px rgba(0, 0, 0, .6);
+}
+.sw-ultimate-rare .sw-art::after, .sw-prismatic-ultimate-rare .sw-art::after {
+  background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, .5) 0 12%, rgba(0, 0, 0, .35) 15%, transparent 17%),
+    linear-gradient(135deg, rgba(255, 255, 255, .28), transparent 40%, rgba(0, 0, 0, .3));
+}
+.sw-prismatic-ultimate-rare .sw-over { background: linear-gradient(120deg, transparent 35%, rgba(150, 240, 255, .25) 50%, rgba(255, 160, 240, .2) 60%, transparent 75%); }
+/* Ghost: pale 3D picture */
+.sw-ghost-rare .sw-art, .sw-ghost-gold-rare .sw-art {
+  background:
+    radial-gradient(circle at 50% 62%, #ffffff 0 13%, transparent 14%),
+    radial-gradient(ellipse at 50% 100%, #c9d6ea 0 45%, transparent 46%),
+    linear-gradient(180deg, #e9eef8, #b9c6de 60%, #dfe6f3);
+}
+.sw-ghost-rare .sw-art::after, .sw-ghost-gold-rare .sw-art::after {
+  background: linear-gradient(115deg, rgba(150, 230, 255, .35), rgba(255, 255, 255, .1) 40%, rgba(220, 170, 255, .35) 70%, rgba(160, 255, 210, .3));
+}
+/* Collector's: rough rainbow texture on picture and borders */
+.sw-collectors-rare, .sw-prismatic-collectors-rare {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .75) 0 18%, transparent 22%) 0 0 / 3px 3px,
+    linear-gradient(120deg, #ff8fa8, #ffd37a, #9cf0a8, #8fd4ff, #c7a2ff, #ff9be0);
+}
+.sw-big.sw-collectors-rare, .sw-big.sw-prismatic-collectors-rare { background-size: 6px 6px, auto; }
+.sw-collectors-rare .sw-art, .sw-prismatic-collectors-rare .sw-art, .sw-collectors-rare .sw-box, .sw-prismatic-collectors-rare .sw-box { border-color: #fdf3ff; }
+.sw-collectors-rare .sw-art::after, .sw-prismatic-collectors-rare .sw-art::after {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .5) 0 18%, transparent 22%) 0 0 / 4px 4px,
+    linear-gradient(120deg, rgba(255, 120, 160, .3), rgba(120, 230, 255, .3) 50%, rgba(190, 140, 255, .3));
+}
+/* Gold family: gold frames and borders */
+.sw-gold-rare, .sw-gold-secret-rare, .sw-premium-gold-rare, .sw-ghost-gold-rare { --frame: #c79a2e; background: linear-gradient(135deg, #f6dd8a, #b98416 45%, #f8e7a8 60%, #a8760c); }
+.sw-gold-rare .sw-art, .sw-gold-secret-rare .sw-art, .sw-ghost-gold-rare .sw-art, .sw-gold-rare .sw-box, .sw-gold-secret-rare .sw-box, .sw-ghost-gold-rare .sw-box { border: 1px solid #fff0b0; }
+.sw-premium-gold-rare .sw-art, .sw-premium-gold-rare .sw-box { border: 3px ridge #ffe08a; }
+.sw-big.sw-premium-gold-rare .sw-art, .sw-big.sw-premium-gold-rare .sw-box { border-width: 6px; }
+/* whole-face patterns */
+.sw-mosaic-rare .sw-over {
+  background: conic-gradient(rgba(255, 255, 255, .5) 25%, rgba(140, 220, 255, .25) 0 50%, rgba(255, 255, 255, .5) 0 75%, rgba(255, 170, 230, .25) 0) 0 0 / 22% 15%;
+}
+.sw-shatterfoil-rare .sw-over {
+  background:
+    conic-gradient(from 20deg at 30% 35%, rgba(255, 255, 255, .55) 0 12%, transparent 0 22%, rgba(150, 230, 255, .4) 0 31%, transparent 0 47%, rgba(255, 255, 255, .45) 0 55%, transparent 0 70%, rgba(255, 170, 230, .4) 0 79%, transparent 0),
+    conic-gradient(from 200deg at 72% 70%, rgba(255, 255, 255, .45) 0 9%, transparent 0 26%, rgba(170, 255, 210, .35) 0 38%, transparent 0 58%, rgba(255, 255, 255, .5) 0 66%, transparent 0);
+}
+.sw-starfoil-rare .sw-over {
+  background:
+    radial-gradient(circle, #fff 0 9%, transparent 11%) 0 0 / 31% 23%,
+    radial-gradient(circle, rgba(180, 235, 255, .9) 0 7%, transparent 9%) 9% 14% / 23% 19%;
+}
+/* Duel Terminal parallels and the plain parallels: a coat over the whole card */
+.sw-duel-terminal-normal-parallel-rare .sw-over, .sw-duel-terminal-rare-parallel-rare .sw-over,
+.sw-duel-terminal-super-parallel-rare .sw-over, .sw-duel-terminal-ultra-parallel-rare .sw-over {
+  background: radial-gradient(circle, rgba(255, 255, 255, .75) 0 22%, transparent 26%) 0 0 / 11% 7.5%;
+}
+.sw-normal-parallel-rare .sw-over, .sw-super-parallel-rare .sw-over, .sw-ultra-parallel-rare .sw-over {
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .28) 0 2px, transparent 2px 5px), linear-gradient(115deg, transparent 30%, rgba(160, 235, 255, .3) 50%, transparent 70%);
+}
+/* Pharaoh's: glyph-like marks over the foil (plain bars and rings, not real symbols) */
+.sw-ultra-pharaohs-rare .sw-art::after {
+  background:
+    radial-gradient(circle, transparent 0 22%, rgba(255, 240, 180, .8) 24% 34%, transparent 36%) 0 0 / 34% 30%,
+    repeating-linear-gradient(90deg, rgba(255, 240, 180, .7) 0 2px, transparent 2px 17%) 0 0 / 100% 30%,
+    linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, .5) 45%, rgba(120, 230, 255, .35) 55%, transparent 74%);
+}
+.sw-secret-pharaohs-rare .sw-over { background: radial-gradient(circle, transparent 0 22%, rgba(255, 240, 180, .6) 24% 34%, transparent 36%) 0 0 / 34% 22%; }
+/* Extra Secret: dense glitter in the picture */
+.sw-extra-secret-rare .sw-art::after {
+  background:
+    radial-gradient(circle, #fff 0 14%, transparent 18%) 0 0 / 9% 9%,
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .45) 0 1px, transparent 1px 8%),
+    linear-gradient(115deg, rgba(255, 120, 160, .35), rgba(120, 230, 255, .35) 50%, rgba(190, 140, 255, .35));
+}
+/* 10000 Secret: the number as a watermark */
+.sw-10000-secret-rare .sw-over {
+  content: ""; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .5) 0 1px, transparent 1px 9%), linear-gradient(120deg, rgba(255, 220, 120, .3), rgba(255, 150, 120, .25));
+}
+.sw-10000-secret-rare .sw-box::after { content: "10000"; display: flex; align-items: center; justify-content: center; font: 900 6px/1 Georgia, serif; color: rgba(150, 100, 20, .65); }
+.sw-big.sw-10000-secret-rare .sw-box::after { font-size: 26px; }
+.sw-grand-master-rare .sw-over { background: linear-gradient(120deg, rgba(255, 120, 160, .3), rgba(255, 240, 140, .3) 30%, rgba(120, 230, 255, .35) 55%, rgba(190, 140, 255, .35) 80%); }
+
+/* ---- the full guide page */
+.guide-page { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.guide-page h1 { font-size: 26px; margin: 0 0 6px; }
+.guide-page h2 { color: var(--gold); font-size: 19px; margin: 28px 0 10px; }
+.tilt-tip { background: #3a2c10; border: 1px solid var(--gold2); color: #ffe6ad; border-radius: 10px; padding: 12px 16px; font-size: 16px; }
+.pair { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.pair h3 { margin-bottom: 4px; }
+.pair-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 10px; }
+.pair-card { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.pair-card strong { color: var(--text); }
+.pair-card span { font-size: 13.5px; color: var(--muted); }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+.guide-card { display: grid; grid-template-columns: 150px 1fr; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; scroll-margin-top: 16px; }
+.guide-card:target { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold2); }
+.guide-card h3 { color: var(--text); font-size: 17px; }
+.guide-card dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; font-size: 13.5px; }
+.guide-card dt { color: var(--muted); }
+.guide-card dd { margin: 0; }
+.guide-unsure { font-size: 12.5px; color: var(--warn); }
+@media (max-width: 860px) { .guide-grid { grid-template-columns: 1fr; } }
+
+/* ---- added 2026-12-09: Emblazoned (25LP) and Japanese / Korean rarities. Drawn from their descriptions. */
+.sw-emblazoned-ultra-rare .sw-name, .sw-millennium-ultra-rare .sw-name {
+  background: linear-gradient(100deg, #fff0b0, #b98416 45%, #fff3c4 60%, #9a6a08), var(--name-bg);
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+.sw-emblazoned-secret-rare .sw-name, .sw-extra-secret-parallel-rare .sw-name, .sw-holographic-parallel-rare .sw-name {
+  background: linear-gradient(90deg, #ff4d6d, #ffb347, #f6ef5a, #4fd67b, #47b8ff, #a06bff, #ff4dc4), #f4ecd8;
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+.sw-20th-secret-rare .sw-name {
+  background: linear-gradient(100deg, #ff8a8a, #c21f2f 45%, #ffb0a0 60%, #8f1020), #f4ecd8;
+  -webkit-background-clip: text, border-box; background-clip: text, border-box; color: transparent;
+}
+.sw-emblazoned-ultra-rare .sw-art::after, .sw-millennium-ultra-rare .sw-art::after {
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, .6) 40%, rgba(120, 230, 255, .4) 50%, rgba(255, 150, 240, .35) 58%, transparent 74%);
+}
+.sw-emblazoned-secret-rare .sw-art::after, .sw-20th-secret-rare .sw-art::after {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .7) 0 1px, transparent 1px 12%),
+    linear-gradient(115deg, rgba(255, 120, 160, .35), rgba(120, 230, 255, .35) 50%, rgba(190, 140, 255, .35));
+}
+.sw-extra-secret-parallel-rare .sw-art::after {
+  background: radial-gradient(circle, rgba(255, 255, 255, .8) 0 12%, transparent 14%) 0 0 / 12% 12%, linear-gradient(115deg, rgba(255, 120, 160, .4), rgba(120, 230, 255, .4) 50%, rgba(190, 140, 255, .4));
+}
+.sw-holographic-parallel-rare .sw-art::after { background: linear-gradient(160deg, rgba(235, 245, 255, .8), rgba(180, 200, 230, .55) 50%, rgba(240, 235, 255, .75)); }
+/* the stamp of the Emblazoned cards: a ring in the corner of the picture */
+.sw-emblazoned-ultra-rare .sw-over, .sw-emblazoned-secret-rare .sw-over {
+  background: radial-gradient(circle at 76% 40%, transparent 0 9%, rgba(255, 244, 190, .9) 10% 13%, transparent 14%);
+}
+.sw-20th-secret-rare .sw-over { background: radial-gradient(circle at 50% 46%, transparent 0 14%, rgba(255, 190, 190, .55) 15% 17%, transparent 18%); }
+/* whole-card coats */
+.sw-millennium-rare .sw-over, .sw-millennium-ultra-rare .sw-over {
+  background:
+    repeating-linear-gradient(60deg, rgba(255, 236, 170, .38) 0 1px, transparent 1px 16%),
+    repeating-linear-gradient(-60deg, rgba(255, 236, 170, .38) 0 1px, transparent 1px 16%);
+}
+.sw-holographic-parallel-rare .sw-over, .sw-extra-secret-parallel-rare .sw-over {
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .22) 0 2px, transparent 2px 9%);
+}
+.sw-kaiba-corporation-common .sw-over {
+  background: radial-gradient(circle, rgba(255, 255, 255, .5) 0 10%, transparent 12%) 0 0 / 25% 17%;
+}

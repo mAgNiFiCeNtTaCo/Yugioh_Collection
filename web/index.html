@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="same-origin">
+<title>Yu-Gi-Oh! Collection</title>
+<link rel="icon" type="image/svg+xml" href="/css/icon.svg">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/guide.css">
+<link rel="stylesheet" href="/css/art.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-mark" id="brand-mark" aria-hidden="true"></span><span class="brand-text">Yu-Gi-Oh! Collection</span></div>
+  <nav class="tabs" aria-label="Screens">
+    <button type="button" class="tab" data-tab="collection">Collection</button>
+    <button type="button" class="tab" data-tab="add">Add</button>
+    <button type="button" class="tab" data-tab="review">Review <span class="tab-badge" id="review-badge" hidden></span></button>
+    <button type="button" class="tab" data-tab="value">Value</button>
+    <button type="button" class="tab" data-tab="io">Import / Export</button>
+    <button type="button" class="tab" data-tab="settings">Backups and Settings</button>
+  </nav>
+  <a class="top-link" href="/api/guide/page" target="_blank" rel="noopener" id="how-to-link" hidden>How to use</a>
+  <a class="top-link" href="/guide/index.html" target="_blank" rel="noopener">Rarity guide</a>
+</header>
+<nav class="profile-bar" id="profile-bar" aria-label="Profiles" hidden></nav>
+<p class="top-note" id="top-note" hidden></p>
+<main>
+  <section class="tabpane" id="tab-collection" aria-label="Collection" hidden></section>
+  <section class="tabpane" id="tab-add" aria-label="Add cards" hidden></section>
+  <section class="tabpane" id="tab-review" aria-label="Review scans" hidden></section>
+  <section class="tabpane" id="tab-value" aria-label="Value" hidden></section>
+  <section class="tabpane" id="tab-io" aria-label="Import and export" hidden></section>
+  <section class="tabpane" id="tab-settings" aria-label="Backups and settings" hidden></section>
+</main>
+<div class="card-back" id="card-back" hidden></div>
+<aside class="card-panel" id="card-panel" aria-label="Card page" hidden></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<noscript><p class="note">This page needs JavaScript turned on.</p></noscript>
+</body>
+</html>

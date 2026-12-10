@@ -1,0 +1,63 @@
+/* Card art behind parts of the page (web/js/art.js). The pictures come from this PC only.
+
+   Rules this file keeps:
+   - The art never changes the size or place of anything: every layer is absolutely placed behind its
+     host and takes no room. Until a picture has loaded, the host looks exactly as it does without art.
+   - Text stays readable over any picture, even a pure white one. Every picture is shown at half
+     brightness under a dark cover, so the brightest thing that can ever sit behind text is a dark grey:
+       backdrops and bands: white 255 -> 128 (brightness .5) -> about 73 under a cover of .5 or more;
+       under a tile or a total (62% panel colour on top of that): about 41.
+     tests/test_art_pages.py measures the real pixels behind the text and asks for 4.5 to 1.
+   - No fades and no slow drift for people who asked their PC for less motion. */
+
+.art-host { position: relative; isolation: isolate; }
+.art-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; }
+.art-layer.is-in { opacity: 1; }
+.art-cell { display: block; overflow: hidden; min-width: 0; min-height: 0; }
+.art-layer img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; user-select: none; filter: brightness(.5) saturate(1.25); }
+.art-layer img.is-in { opacity: 1; }
+.art-layer::after { content: ""; position: absolute; inset: 0; background: rgba(12, 15, 29, .5); }
+/* totals that are hidden or empty (the Duplicates view, a problem note) leave no strip of art behind */
+.art-host:has(> [hidden]) > .art-layer, .art-host:has(> .totals:empty) > .art-layer { display: none; }
+
+/* ---- one card's own art, large and blurred: the top of the card page */
+.art-backdrop .art-cell { position: absolute; inset: 0; }
+.art-backdrop img { filter: blur(22px) brightness(.5) saturate(1.35); transform: scale(1.3); }
+.art-cardtop > .art-layer { inset: -16px -20px -18px; }
+.art-cardtop > .art-layer::after { background: linear-gradient(180deg, rgba(18, 22, 41, .5) 0%, rgba(18, 22, 41, .56) 55%, var(--bg2) 100%); }
+.art-cardtop.has-art .card-head h2 { text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+.art-cardtop.has-art .facts dt, .art-cardtop.has-art .pic-credit { color: #c3c6de; }
+
+/* ---- Review: the best match's art, faint, behind the match area only (never behind the form) */
+.art-match > .art-layer { inset: -14px -14px 0; border-radius: 9px 9px 0 0; }
+.art-match > .art-layer img { filter: blur(18px) brightness(.5) saturate(1.25); }
+.art-match > .art-layer::after { background: linear-gradient(180deg, rgba(23, 28, 51, .6) 0%, rgba(23, 28, 51, .66) 60%, var(--panel) 100%); }
+
+/* ---- a band of art side by side: behind the Value tiles and the Collection totals */
+.art-band { display: flex; inset: -8px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(220, 184, 94, .28); }
+.art-band .art-cell { flex: 1 1 0; }
+.art-band img { object-position: 50% 30%; transform: scale(1.12); }
+.art-band::after { background: linear-gradient(180deg, rgba(12, 15, 29, .5) 0%, rgba(12, 15, 29, .62) 100%); border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(220, 184, 94, .28); }
+.art-host.has-art .stat, .art-host.has-art .total { background: rgba(23, 28, 51, .62); border-color: rgba(220, 184, 94, .2); backdrop-filter: blur(7px); }
+
+/* ---- empty screens: a row of art under the sentence */
+.art-empty { min-height: 200px; }
+.art-collage { top: 52px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: 148px; gap: 6px; border-radius: var(--radius); }
+.art-collage .art-cell { border-radius: 6px; }
+.art-collage::after { background: linear-gradient(180deg, rgba(12, 15, 29, .3) 0%, rgba(12, 15, 29, .55) 55%, var(--bg) 100%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .art-layer, .art-layer img { transition: opacity .6s ease; }
+  .art-layer.art-quick, .art-layer.art-quick img { transition: none; }
+  .art-band img { animation: art-pan 46s ease-in-out infinite alternate; }
+  .art-band .art-cell:nth-child(even) img { animation-direction: alternate-reverse; }
+  .art-backdrop img { animation: art-drift 70s ease-in-out infinite alternate; }
+}
+@keyframes art-pan {
+  from { transform: scale(1.12) translateY(-3.5%); }
+  to { transform: scale(1.12) translateY(3.5%); }
+}
+@keyframes art-drift {
+  from { transform: scale(1.3) translate(-3%, -2%); }
+  to { transform: scale(1.3) translate(3%, 2%); }
+}

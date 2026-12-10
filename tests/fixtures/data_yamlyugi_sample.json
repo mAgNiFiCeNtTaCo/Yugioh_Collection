@@ -1,0 +1,27 @@
+{
+ "note": "Trimmed from https://raw.githubusercontent.com/DawnbrandBots/yaml-yugi/master/data/cards/14558127.json, read once on 2026-12-09. Card text, pictures and most set rows removed; the layout is unchanged.",
+ "konami_id": 12950,
+ "password": 14558127,
+ "name": {"en": "Ash Blossom & Joyous Spring"},
+ "sets": {
+  "en": [
+   {"set_number": "MACR-EN036", "set_name": "Maximum Crisis", "rarities": ["Secret Rare"]},
+   {"set_number": "LCKC-EN080", "set_name": "Legendary Collection Kaiba Mega Pack", "rarities": ["Ultra Rare"]}
+  ],
+  "de": [
+   {"set_number": "MACR-DE036", "set_name": "Maximum Crisis", "rarities": ["Secret Rare"]}
+  ],
+  "ja": [
+   {"set_number": "MACR-JP036", "set_name": "Maximum Crisis", "rarities": ["Super Rare", "Secret Rare"]},
+   {"set_number": "RC02-JP009", "set_name": "Rarity Collection 20th Anniversary Edition", "rarities": ["Ultimate Rare", "Secret Rare", "Collector's Rare"]},
+   {"set_number": "SD35-JP019", "set_name": "Structure Deck: Soulburner", "rarities": ["Common"]},
+   {"set_number": "20TH-JPC85", "set_name": "20th Anniversary Legend Collection", "rarities": ["20th Secret Rare", "Super Rare"]}
+  ],
+  "ko": [
+   {"set_number": "MACR-KR036", "set_name": "Maximum Crisis", "rarities": ["Super Rare", "Secret Rare"]}
+  ],
+  "zh-CN": [
+   {"set_number": "SD35-SC019", "set_name": "Structure Deck: Soulburner", "rarities": ["Common"]}
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Card Scan",
+  "short_name": "Card Scan",
+  "description": "Photograph Yu-Gi-Oh! cards and send them to the collection on your PC.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12141a",
+  "theme_color": "#12141a",
+  "icons": [
+    {"src": "/phone/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/phone/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

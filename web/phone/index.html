@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Scan</title>
+<link rel="manifest" href="/phone/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/phone/icon-180.png">
+<link rel="icon" type="image/png" href="/phone/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Card Scan">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12141a">
+<link rel="stylesheet" href="/phone/phone.css">
+</head>
+<body>
+<div id="banner" class="banner" role="status" hidden></div>
+
+<header class="top">
+  <img id="brand-mark" class="mark" src="/phone/icon-180.png" alt="">
+  <span class="top-name">Card Scan</span>
+</header>
+
+<main id="view-login" class="view" hidden>
+  <h1>Sign in</h1>
+  <p class="lead">Type the 6-digit PIN from the app on your PC (Backups and Settings, Phone scanning, New PIN).</p>
+  <form id="login-form" autocomplete="off">
+    <input id="pin" class="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+           autocomplete="one-time-code" aria-label="PIN" placeholder="------">
+    <button id="login-go" class="btn primary" type="submit">Sign in</button>
+  </form>
+  <p id="login-msg" class="msg" role="alert"></p>
+</main>
+
+<main id="view-scan" class="view" hidden>
+  <div id="check-box" class="check" role="group" aria-labelledby="check-text" hidden>
+    <img id="check-pic" class="check-pic" alt="The photo in question" hidden>
+    <p id="check-text" class="check-text"></p>
+    <label id="check-again" class="btn primary" for="cam">Retake</label>
+    <button id="check-drop" class="btn primary" type="button">Leave those out</button>
+    <button id="check-send" class="btn" type="button">Send anyway</button>
+  </div>
+
+  <input id="cam" class="file" type="file" accept="image/*" capture="environment">
+  <input id="lib" class="file" type="file" accept="image/*" multiple>
+  <div id="shoot">
+    <label class="btn primary huge" for="cam">Take a photo</label>
+    <label class="btn huge" for="lib">Choose from your photos</label>
+    <p id="checking" class="hint" role="status" hidden></p>
+    <p class="hint">Keep going: each photo is sent to the PC by itself. Several cards in one photo work too.</p>
+  </div>
+
+  <section id="guide" class="guide">
+    <button id="guide-toggle" class="guide-head" type="button" aria-expanded="true" aria-controls="guide-body">
+      <span>How to take a good photo</span><span id="guide-word" class="guide-word">Hide</span>
+    </button>
+    <div id="guide-body" class="guide-body">
+      <svg class="guide-pic" viewBox="0 0 120 160" role="img" aria-label="A card lying flat in the middle of the photo, about half as wide as the photo">
+        <rect class="g-frame" x="3" y="3" width="114" height="154" rx="8"/>
+        <path class="g-mark" d="M12 24v-12h12 M96 12h12v12 M108 136v12h-12 M24 148h-12v-12"/>
+        <rect class="g-card" x="30" y="36" width="60" height="88" rx="3"/>
+        <rect class="g-part" x="35" y="41" width="50" height="8" rx="1"/>
+        <rect class="g-part" x="37" y="53" width="46" height="40" rx="1"/>
+        <rect class="g-part" x="35" y="100" width="50" height="19" rx="1"/>
+        <path class="g-line" d="M66 96.5h17"/>
+        <path class="g-half" d="M30 134h60 M30 130v8 M90 130v8"/>
+      </svg>
+      <ol class="guide-list">
+        <li>Hold the phone 20 to 25 cm away, so the card fills about half the picture.</li>
+        <li>Lay the card flat on a plain dark surface.</li>
+        <li>Light from the side, flash off.</li>
+        <li>One card per photo is best.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="queue-box" hidden>
+    <div class="row-head">
+      <h2 id="queue-title">Waiting to send</h2>
+      <button id="send-now" class="btn small" type="button">Send now</button>
+    </div>
+    <ul id="queue" class="rows"></ul>
+  </section>
+
+  <section id="sent-box" hidden>
+    <h2>Sent to the PC</h2>
+    <ul id="sent" class="rows"></ul>
+  </section>
+
+  <section id="profile-box" hidden>
+    <h2>Profile</h2>
+    <div id="profiles" class="seg" role="group" aria-label="Profiles"></div>
+    <p id="profile-hint" class="hint"></p>
+  </section>
+
+  <section id="recent-box" hidden>
+    <h2 id="recent-title">Last added to your collection</h2>
+    <ul id="recent" class="rows plain"></ul>
+    <p id="recent-empty" class="hint" hidden></p>
+  </section>
+
+  <p class="foot"><button id="sign-out" class="link" type="button">Sign out on this phone</button></p>
+</main>
+
+<main id="view-review" class="view" hidden>
+  <div id="review-new" class="notice" hidden>
+    <span id="review-new-text"></span>
+    <button id="review-load" class="btn small" type="button">Show them</button>
+  </div>
+  <div id="review"></div>
+</main>
+
+<nav id="tabs" class="tabs" hidden>
+  <button id="tab-scan" type="button" class="on">Scan</button>
+  <button id="tab-review" type="button">Review <span id="badge" class="badge" hidden>0</span></button>
+</nav>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="/js/phone.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# secrets
+.env*
+*.key
+*session*
+*token*
+*secret*
+phone.json
+
+# private to this PC (other projects' internals, ports, paths)
+research/R4-local-projects.md
+specs/R4-local-projects.md
+
+# runtime, data, photos, card art (Konami's art never goes in the repo)
+data/
+backups/
+photos/
+img/
+art/
+models/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+
+# tooling
+.venv/
+venv/
+__pycache__/
+node_modules/
+.nodeterm/
+dist/
+
+# code files whose names match the secret patterns above but hold no secrets
+!ygocol/secretstore.py
+
+# the user guide screenshots (made-up cards, no card art)
+!docs/img/

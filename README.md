@@ -1,3 +1,74 @@
+<!-- github-only: everything down to "/github-only" shows on GitHub only; the copy inside the app leaves it out -->
+<p align="center">
+  <img src="docs/readme/banner.svg" width="100%" alt="Yu-Gi-Oh! Collection: scan or search a card, confirm the exact printing, and see what your collection is worth. The app's own drawing of three gold-edged cards with a gold star.">
+</p>
+
+<p align="center">
+  <a href="https://github.com/mAgNiFiCeNtTaCo/Yugioh_Collection/releases/latest"><img alt="Latest version, download" src="https://img.shields.io/github/v/release/mAgNiFiCeNtTaCo/Yugioh_Collection?style=for-the-badge&label=download&color=dcb85e&labelColor=1b1f45"></a>
+  <a href="https://github.com/mAgNiFiCeNtTaCo/Yugioh_Collection/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/mAgNiFiCeNtTaCo/Yugioh_Collection/total?style=for-the-badge&color=8f76ff&labelColor=1b1f45"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-2c3357?style=for-the-badge&labelColor=1b1f45">
+  <img alt="Prices from allowed sources only" src="https://img.shields.io/badge/prices-allowed%20sources%20only-2c3357?style=for-the-badge&labelColor=1b1f45">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/mAgNiFiCeNtTaCo/Yugioh_Collection?style=for-the-badge&color=2c3357&labelColor=1b1f45"></a>
+  <img alt="Last update" src="https://img.shields.io/github/last-commit/mAgNiFiCeNtTaCo/Yugioh_Collection?style=for-the-badge&label=updated&color=2c3357&labelColor=1b1f45">
+</p>
+
+<p align="center">
+  <a href="https://github.com/mAgNiFiCeNtTaCo/Yugioh_Collection/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="#install-windows-10-or-11">Install</a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#where-the-data-comes-from">Prices</a> ·
+  <a href="#use-your-iphone-as-the-camera-optional">iPhone</a> ·
+  <a href="#what-it-cannot-do">Honest limits</a>
+</p>
+
+<p align="center">
+  <img src="docs/readme/collection.png" width="100%" alt="The Collection screen: made-up cards in a grid, each with its set code, rarity, edition, price per copy, row total and TCGplayer's lowest ask, under totals for cards, value, cost and gain, and a profile bar to switch between All cards, Binder and For sale.">
+</p>
+<p align="center"><b>Your whole collection at a glance.</b> Price per copy, totals, what you paid and the gain. One click switches between your lists.</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/card.png" alt="A card's page: the drawn card picture, its set code, rarity, edition and condition, a best estimate with a range and a confidence label, and a table of every price source with its own number, date and whether it was used.">
+      <p align="center"><b>A best estimate you can check.</b><br>Every source's own number and date, and why one was left out.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/value.png" alt="The Value tab: a chart of the collection's value and what was paid over 90 days, and below it the top gainers, top losers and most valuable cards.">
+      <p align="center"><b>Value over time.</b><br>Per day and per list, with gainers, losers and alerts.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/costs.png" alt="Enter costs mode: a list of the cards with no cost yet, each row with a box for what was paid; one box holds 45.00 and the rest say not entered.">
+      <p align="center"><b>Costs, fast.</b><br>Type what you paid, press Enter, go to the next row. A cost you skip stays "not entered", never $0.</p>
+    </td>
+    <td width="50%" valign="top">
+      <p align="center">
+        <img src="docs/readme/phone-scan.png" width="48%" alt="The iPhone page's Scan tab: a Take a photo button, a Choose from your photos button and four tips for a good photo.">
+        <img src="docs/readme/phone-cards.png" width="48%" alt="The iPhone page's Cards tab: made-up cards sorted by price, high to low, each with its price per copy, the source and date of that price, and TCGplayer's lowest ask.">
+      </p>
+      <p align="center"><b>Your iPhone as the camera.</b><br>Photos go straight to your PC, and the Cards tab shows your prices.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/readme/installer.png" alt="The installer's Welcome page, with the app's drawing of three gold-edged cards and a short note on what the app does.">
+      <p align="center"><b>A normal Windows installer.</b><br>For your user only, no administrator password, its own Python inside.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/readme/setup.png" alt="The Getting Started screen: step 1, the card list and prices, is done; step 2, the card pictures, is working at 11,718 of 27,900; steps 3 and 4, the card scanner and its picture index, wait their turn.">
+      <p align="center"><b>Getting Started does the downloads.</b><br>Card list, prices, pictures and the scanner, while you use the app.</p>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>The pictures show made-up cards with drawn pictures. No card art is included in this repository.</sub></p>
+
+### How it works
+
+<p align="center"><img src="docs/readme/how-it-works.svg" width="100%" alt="How it works, in five steps: 1 scan or search a card, 2 confirm the exact printing, 3 your collection with costs, 4 prices from allowed sources, each with its source and date, 5 value over time. Optional: your iPhone takes the photos and shows your cards with prices, over your own Tailscale network."></p>
+<!-- /github-only -->
+
 # Yu-Gi-Oh! Collection
 
 An app for one collector's Yu-Gi-Oh! TCG cards. It runs on your own Windows PC in a window of its own.

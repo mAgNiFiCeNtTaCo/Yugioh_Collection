@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 440" width="1000" height="440" role="img" aria-labelledby="t d">
+  <title id="t">How it works</title>
+  <desc id="d">Five steps from left to right: 1 scan or search a card, 2 confirm the exact printing, 3 your collection with costs, 4 prices from allowed sources, each with its source and date, 5 value over time. Below, an optional branch: your iPhone takes the photos and shows your cards with prices, over your own Tailscale network.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1f45"/>
+      <stop offset="1" stop-color="#0c0f1d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0cf78"/>
+      <stop offset="1" stop-color="#c99a3c"/>
+    </linearGradient>
+    <path id="arrow" d="M0 0h14m-7-8 7 8-7 8" fill="none" stroke="#dcb85e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <rect width="1000" height="440" rx="22" fill="url(#bg)"/>
+  <rect x="1" y="1" width="998" height="438" rx="21" fill="none" stroke="#2c3357" stroke-width="2"/>
+
+  <!-- step cards: 172 wide, 28 apart, from x 14 -->
+  <g stroke="#2c3357" stroke-width="1.5">
+    <rect x="14" y="20" width="172" height="282" rx="12" fill="#171c33"/>
+    <rect x="214" y="20" width="172" height="282" rx="12" fill="#171c33"/>
+    <rect x="414" y="20" width="172" height="282" rx="12" fill="#171c33"/>
+    <rect x="614" y="20" width="172" height="282" rx="12" fill="#171c33"/>
+    <rect x="814" y="20" width="172" height="282" rx="12" fill="url(#gold)" stroke="#dcb85e"/>
+  </g>
+  <rect x="14" y="20" width="172" height="5" rx="2.5" fill="#8f76ff"/>
+  <rect x="214" y="20" width="172" height="5" rx="2.5" fill="#dcb85e"/>
+  <rect x="414" y="20" width="172" height="5" rx="2.5" fill="#dcb85e"/>
+  <rect x="614" y="20" width="172" height="5" rx="2.5" fill="#dcb85e"/>
+
+  <use xlink:href="#arrow" href="#arrow" x="193" y="161"/>
+  <use xlink:href="#arrow" href="#arrow" x="393" y="161"/>
+  <use xlink:href="#arrow" href="#arrow" x="593" y="161"/>
+  <use xlink:href="#arrow" href="#arrow" x="793" y="161"/>
+
+  <g font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+    <!-- 1 -->
+    <circle cx="46" cy="60" r="18" fill="#8f76ff"/>
+    <text x="46" y="67" font-size="20" font-weight="700" text-anchor="middle" fill="#ffffff">1</text>
+    <text x="30" y="110" font-size="19" font-weight="700" fill="#ebe9f4">Scan or search</text>
+    <g font-size="15" fill="#c9cbe0">
+      <text x="30" y="142">A photo from the PC's</text>
+      <text x="30" y="163">camera, a picture file</text>
+      <text x="30" y="184">or your iPhone.</text>
+      <text x="30" y="212">Or type a name or a</text>
+      <text x="30" y="233">set code.</text>
+    </g>
+    <rect x="30" y="258" width="108" height="26" rx="13" fill="#2a2450" stroke="#8f76ff" stroke-opacity=".6"/>
+    <text x="84" y="276" font-size="13" font-weight="600" text-anchor="middle" fill="#d9d0ff">DEMO-EN003</text>
+
+    <!-- 2 -->
+    <circle cx="246" cy="60" r="18" fill="#dcb85e"/>
+    <text x="246" y="67" font-size="20" font-weight="700" text-anchor="middle" fill="#2a1f05">2</text>
+    <text x="230" y="110" font-size="19" font-weight="700" fill="#ebe9f4">Confirm it</text>
+    <g font-size="15" fill="#c9cbe0">
+      <text x="230" y="142">The exact printing:</text>
+      <text x="230" y="163">set code, rarity,</text>
+      <text x="230" y="184">edition, condition.</text>
+      <text x="230" y="212">Only the rarities that</text>
+      <text x="230" y="233">set code really had.</text>
+    </g>
+    <g font-size="12" font-weight="600">
+      <rect x="230" y="258" width="82" height="26" rx="13" fill="#1e2440" stroke="#2c3357"/>
+      <text x="271" y="275" text-anchor="middle" fill="#ebe9f4">Secret Rare</text>
+      <rect x="316" y="258" width="58" height="26" rx="13" fill="#1e2440" stroke="#2c3357"/>
+      <text x="345" y="275" text-anchor="middle" fill="#ebe9f4">1st Ed.</text>
+    </g>
+
+    <!-- 3 -->
+    <circle cx="446" cy="60" r="18" fill="#dcb85e"/>
+    <text x="446" y="67" font-size="20" font-weight="700" text-anchor="middle" fill="#2a1f05">3</text>
+    <text x="430" y="110" font-size="19" font-weight="700" fill="#ebe9f4">Your collection</text>
+    <g font-size="15" fill="#c9cbe0">
+      <text x="430" y="142">What you paid and</text>
+      <text x="430" y="163">grading fees, in lists</text>
+      <text x="430" y="184">such as Binder or</text>
+      <text x="430" y="205">For sale. Sold cards</text>
+      <text x="430" y="226">keep price and date.</text>
+    </g>
+    <g font-size="12" font-weight="600">
+      <rect x="430" y="258" width="60" height="26" rx="13" fill="#1e2440" stroke="#2c3357"/>
+      <text x="460" y="275" text-anchor="middle" fill="#ebe9f4">Binder</text>
+      <rect x="496" y="258" width="68" height="26" rx="13" fill="#1e2440" stroke="#2c3357"/>
+      <text x="530" y="275" text-anchor="middle" fill="#ebe9f4">For sale</text>
+    </g>
+
+    <!-- 4 -->
+    <circle cx="646" cy="60" r="18" fill="#dcb85e"/>
+    <text x="646" y="67" font-size="20" font-weight="700" text-anchor="middle" fill="#2a1f05">4</text>
+    <text x="630" y="110" font-size="19" font-weight="700" fill="#ebe9f4">Prices</text>
+    <g font-size="15" fill="#c9cbe0">
+      <text x="630" y="142">From allowed sources</text>
+      <text x="630" y="163">only, such as the</text>
+      <text x="630" y="184">TCGplayer market</text>
+      <text x="630" y="205">price via TCGCSV.</text>
+      <text x="630" y="233">Each with its source</text>
+      <text x="630" y="254">and date.</text>
+    </g>
+    <rect x="630" y="266" width="140" height="24" rx="12" fill="#1e2440" stroke="#2c3357"/>
+    <text x="700" y="282" font-size="12" font-weight="600" text-anchor="middle" fill="#ebe9f4">No data? Never $0.</text>
+
+    <!-- 5 -->
+    <circle cx="846" cy="60" r="18" fill="#0c0f1d"/>
+    <text x="846" y="67" font-size="20" font-weight="700" text-anchor="middle" fill="#dcb85e">5</text>
+    <text x="830" y="110" font-size="19" font-weight="700" fill="#1a1405">Value over time</text>
+    <g font-size="15" fill="#2a1f05">
+      <text x="830" y="142">Your collection's</text>
+      <text x="830" y="163">value day by day and</text>
+      <text x="830" y="184">per list. Gainers,</text>
+      <text x="830" y="205">losers, alerts and</text>
+      <text x="830" y="226">CSV export.</text>
+    </g>
+    <polyline points="832,284 856,272 876,277 898,262 918,266 940,250 966,242" fill="none" stroke="#0c0f1d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="966" cy="242" r="5" fill="#0c0f1d"/>
+
+    <!-- iPhone branch -->
+    <path d="M100 306v22" stroke="#8f76ff" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+    <path d="M91 315l9-10 9 10" fill="none" stroke="#8f76ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="14" y="332" width="972" height="92" rx="12" fill="#1e1a3d" stroke="#4b3f8f" stroke-width="1.5"/>
+    <g transform="translate(36 344)">
+      <rect width="40" height="68" rx="9" fill="#0c0f1d" stroke="#8f76ff" stroke-width="3"/>
+      <rect x="14" y="6" width="12" height="3" rx="1.5" fill="#8f76ff"/>
+      <rect x="10" y="20" width="20" height="28" rx="3" fill="none" stroke="#dcb85e" stroke-width="2.5"/>
+      <path d="M20 27l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#dcb85e"/>
+    </g>
+    <text x="98" y="368" font-size="18" font-weight="700" fill="#ebe9f4">Optional: your iPhone as the camera</text>
+    <text x="98" y="392" font-size="15" fill="#c9cbe0">Take photos on the phone and see your cards with prices. It talks only to your own PC,</text>
+    <text x="98" y="412" font-size="15" fill="#c9cbe0">over your own Tailscale network. Nothing is opened to the internet.</text>
+  </g>
+</svg>

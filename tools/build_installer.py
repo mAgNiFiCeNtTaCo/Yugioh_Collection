@@ -238,14 +238,32 @@ def app_files():
     return out
 
 
+GITHUB_ONLY = re.compile(r"^<!-- github-only.*?^<!-- /github-only -->\n?", re.M | re.S)
+
+
+def readme_for_app(text):
+    """README.md without its github-only block (banner, badges, screenshots: their pictures are not shipped)."""
+    return GITHUB_ONLY.sub("", text.replace("\r\n", "\n")).lstrip("\n")
+
+
+def copy_app_file(src, dest, rel):
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if rel == "README.md":
+        with open(src, encoding="utf-8") as f:
+            text = readme_for_app(f.read())
+        with open(dest, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        shutil.copystat(src, dest)
+    else:
+        shutil.copy2(src, dest)
+
+
 def stage(version):
     say("%s %s" % (NAME, version))
     shutil.rmtree(STAGE, ignore_errors=True)
     os.makedirs(STAGE)
     for src, rel in app_files():
-        dest = os.path.join(STAGE, rel)
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        shutil.copy2(src, dest)
+        copy_app_file(src, os.path.join(STAGE, rel), rel)
     shutil.copy2(os.path.join(ROOT, "LICENSE"), os.path.join(STAGE, "LICENSE.txt"))
     shutil.copy2(os.path.join(ROOT, "installer", "THIRD-PARTY-NOTICES.txt"), STAGE)
     own_python(STAGE)

@@ -1,0 +1,42 @@
+/* Getting Started (web/js/setup.js): the first-run screen, in the app's own navy and gold. */
+.modal-setup { width: min(860px, 100%); padding: 0; overflow: hidden auto; background: linear-gradient(180deg, #1b1f45 0, var(--panel) 160px); }
+.modal-setup .modal-title { margin: 0; padding: 16px 24px 0; font-size: 22px; color: var(--gold); letter-spacing: .02em; }
+.modal-setup .modal-body { padding: 0 24px 16px; }
+.modal-setup .modal-foot:empty { display: none; }
+.gs-intro { display: flex; gap: 16px; align-items: center; margin: 6px 0 12px; }
+.gs-intro p { margin: 0; color: var(--text); }
+.gs-mark { flex: none; width: 46px; height: 64px; background: url("/css/mark.svg") center / contain no-repeat; filter: drop-shadow(0 4px 10px rgba(220, 184, 94, .35)); }
+.gs-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gs-step { display: flex; gap: 14px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(12, 15, 29, .55); }
+.gs-num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #1a1403; background: linear-gradient(180deg, #e6c66f, #c79f3c); box-shadow: 0 0 0 3px rgba(220, 184, 94, .18); }
+.gs-main { flex: 1 1 auto; min-width: 0; }
+.gs-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.gs-title { margin: 0; font-size: 16px; color: var(--text); }
+.gs-badge { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.gs-text { margin: 2px 0 6px; font-size: 13.5px; color: var(--muted); }
+.gs-bar progress { width: 100%; height: 8px; accent-color: var(--gold); }
+.gs-words { margin: 4px 0 0; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.gs-words:empty { display: none; }
+.gs-actions { flex: none; display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 120px; }
+.gs-done { border-color: #2f6b4c; }
+.gs-done .gs-num { background: var(--pos); box-shadow: 0 0 0 3px rgba(98, 211, 148, .18); }
+.gs-done .gs-badge { color: var(--pos); border-color: #2f6b4c; }
+.gs-running { border-color: var(--gold2); box-shadow: 0 0 0 1px rgba(220, 184, 94, .25) inset; }
+.gs-running .gs-badge { color: var(--gold); border-color: var(--gold2); }
+.gs-failed .gs-badge, .gs-failed .gs-words { color: var(--neg); }
+.gs-skipped, .gs-manual { opacity: .72; }
+.gs-blocked .gs-num { background: var(--panel2); color: var(--muted); box-shadow: none; }
+.gs-finished { margin: 14px 0 0; padding: 12px 14px; border: 1px solid #2f6b4c; border-radius: var(--radius); background: rgba(98, 211, 148, .08); display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.gs-finished p { margin: 0; }
+.gs-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.gs-small { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; margin-top: 10px; flex-wrap: wrap; }
+.gs-where { margin: 0; overflow-wrap: anywhere; }
+.gs-never { font-size: 12.5px; }
+.gs-version { margin: 8px 0 0; font-size: 12px; color: var(--muted); text-align: right; }
+.app-foot { margin: 18px 0 4px; display: flex; gap: 12px; align-items: center; justify-content: center; color: var(--muted); font-size: 12.5px; }
+.app-foot .gs-mark { width: 16px; height: 22px; filter: none; }
+@media (max-width: 900px) {
+  .gs-step { flex-wrap: wrap; }
+  .gs-main { flex: 1 1 calc(100% - 60px); }
+  .gs-actions { flex-direction: row; min-width: 0; width: 100%; justify-content: flex-end; }
+}

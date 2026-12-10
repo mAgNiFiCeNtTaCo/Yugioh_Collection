@@ -11,6 +11,7 @@ import * as review from './review.js';
 import * as value from './value.js';
 import * as io from './io.js';
 import * as settings from './settings.js';
+import { openSetup, maybeOpenSetup } from './setup.js';
 
 const TABS = { collection, add, review, value, io, settings };
 let active = '';
@@ -47,14 +48,20 @@ async function reviewBadge() {
   }
 }
 
-async function firstRunNote() {
+async function firstRunNote(setup) {
   const box = document.getElementById('top-note');
   try {
     const s = await get('/api/status');
     if (!Number(s.cards)) {
       box.textContent = '';
-      box.append('The card data has not been downloaded yet, so search and scanning cannot find cards. ',
-        h('a', { href: '#settings', text: 'Open Backups and Settings' }), ' and press Download card data.');
+      if (setup) {
+        box.append('The card data has not been downloaded yet, so search and scanning cannot find cards. ',
+          h('button', { type: 'button', class: 'linklike', id: 'top-note-setup', text: 'Open Getting Started', onclick: () => openSetup() }),
+          ' to download it.');
+      } else {
+        box.append('The card data has not been downloaded yet, so search and scanning cannot find cards. ',
+          h('a', { href: '#settings', text: 'Open Backups and Settings' }), ' and press Download card data.');
+      }
       box.hidden = false;
     } else {
       box.hidden = true;
@@ -118,7 +125,9 @@ async function start() {
   drawProfileBar();
   showTab(tabFromHash());
   reviewBadge();
-  firstRunNote();
+  const setup = await maybeOpenSetup();     // the first start of an empty data folder opens Getting Started
+  firstRunNote(setup);
+  bus.addEventListener('changed', (e) => { if (e.detail === 'setup') firstRunNote(setup); });
   document.documentElement.dataset.ready = '1';
 }
 

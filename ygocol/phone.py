@@ -642,8 +642,8 @@ def _phone_cards(ctx):
               " LEFT JOIN cards c ON c.card_id = COALESCE(p.card_id, m.card_id)"
               " LEFT JOIN item_current ic ON ic.item_id = i.item_id WHERE " + where)
     # a price of 0 or less is no price (the page says "no price data", never $0)
-    nulls = "(ic.est_cents IS NULL OR ic.est_cents <= 0)" if sort == "price" else "0"
-    order = " ORDER BY %s, %s %s, i.item_id %s" % (nulls, expr, direction.upper(), direction.upper())
+    nulls = "(ic.est_cents IS NULL OR ic.est_cents <= 0), " if sort == "price" else ""
+    order = " ORDER BY %s%s %s, i.item_id %s" % (nulls, expr, direction.upper(), direction.upper())
     total = ctx.conn.execute("SELECT COUNT(*) " + source, args).fetchone()[0]
     ids = [r[0] for r in ctx.conn.execute("SELECT i.item_id " + source + order + " LIMIT ? OFFSET ?",
                                           (*args, limit, (page - 1) * limit))]

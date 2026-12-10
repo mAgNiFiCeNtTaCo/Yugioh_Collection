@@ -1,0 +1,63 @@
+Yu-Gi-Oh! Collection includes these programs by other people. Thank you to their authors.
+Nothing in them was changed. Each one's full licence text comes with it, in the folder named below.
+
+1. Python 3.14.10 (the embeddable package), in the "python" folder
+   Copyright (c) 2001 Python Software Foundation. All rights reserved.
+   Licence: Python Software Foundation License. Full text: python\LICENSE.txt.
+   https://www.python.org/
+
+The packages below are in python\Lib\site-packages. Each one's licence text is in its own
+"<name>.dist-info" folder there (in LICENSE, LICENSE.txt, COPYING or a "licenses" folder).
+
+2. pywebview 6.2.1 (the app's own window). Copyright (c) 2014-2017, Roman Sirokov, and contributors.
+   Licence: BSD 3-Clause. https://pywebview.flowrl.com/
+3. pythonnet 3.2.1 (lets the window use Windows' .NET parts). Copyright (c) .NET Foundation and
+   contributors. Licence: MIT. https://github.com/pythonnet/pythonnet
+4. clr_loader 0.3.1. Copyright the pythonnet authors. Licence: MIT. https://github.com/pythonnet/clr-loader
+5. cffi 2.1.1. Copyright Armin Rigo, Maciej Fijalkowski and contributors. Licence: MIT-0. https://cffi.readthedocs.io/
+6. pycparser 3.11. Copyright (c) Eli Bendersky. Licence: BSD 3-Clause. https://github.com/eliben/pycparser
+7. bottle 0.13.5. Copyright (c) Marcel Hellkamp. Licence: MIT. https://bottlepy.org/
+8. proxy_tools 0.1.0. Copyright (c) Jonathan Tushman. Licence: MIT (its package carries no licence
+   file, so the MIT text is at the end of this file). https://github.com/jtushman/proxy_tools
+9. typing_extensions 4.16.0. Copyright the Python Software Foundation and contributors.
+   Licence: Python Software Foundation License. https://github.com/python/typing_extensions
+10. Pillow 13.0.0 (pictures). Copyright (c) 1997-2011 Secret Labs AB, (c) 1995-2011 Fredrik Lundh and
+    contributors, (c) 2010 Jeffrey A. Clark and contributors. Licence: MIT-CMU. https://python-pillow.github.io/
+11. pip 26.2.2 (downloads the card scanner when you ask for it). Copyright (c) the pip developers.
+    Licence: MIT. https://pip.pypa.io/
+
+The window is drawn by Microsoft Edge WebView2, which comes with Windows and is not part of this download.
+
+
+The card scanner (downloaded later, only if you choose it)
+-----------------------------------------------------------
+The scanner is not in the installer or the zip. When you choose it (in the installer or on the Getting
+Started screen), the app downloads these with pip into python\Lib\site-packages, each under its own
+licence, which comes with it in its ".dist-info" folder:
+
+PyTorch (processor-only build, BSD-style licence) from download.pytorch.org; and from pypi.org:
+transformers, tokenizers, safetensors, huggingface_hub (Apache 2.0), NumPy (BSD 3-Clause),
+OpenCV (opencv-python-headless, Apache 2.0), pillow-heif (BSD 3-Clause; it carries libheif and other picture
+codecs, each under its own licence),
+RapidOCR (Apache 2.0), ONNX Runtime (MIT), RapidFuzz (MIT), the Windows text reader packages
+(winrt-*, MIT) and the smaller packages they need. The exact list and versions are in
+ygocol\scanner_pins.txt.
+
+The first time the scanner starts, it downloads the DINOv2-small picture model (Apache 2.0, by Meta AI)
+from Hugging Face.
+
+
+MIT License (proxy_tools 0.1.0, Copyright (c) Jonathan Tushman)
+---------------------------------------------------------------
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

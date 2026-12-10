@@ -5,6 +5,9 @@
     pythonw launch.pyw --quiet    start without opening anything
     pythonw launch.pyw --stop     stop it and close the window (everything is saved)
     pythonw launch.pyw --restart  stop, then start again (after an update)
+    pythonw launch.pyw --stop --quiet --only-this-copy
+                                  what the installer runs: stop it without a message, and only when the app
+                                  running is this copy (another copy of the app on this PC is left running)
 
 The window is the app's own (pywebview on Microsoft Edge WebView2). When that cannot start, Microsoft Edge
 opens as an app window; when that cannot either, the default browser. Closing the window closes only the
@@ -36,10 +39,13 @@ ICON = os.path.join(ROOT, "assets", "app.ico")
 LOG_MAX = 2 * 1024 * 1024
 START_SECONDS = 60
 NO_DIALOG = bool(os.environ.get("YGOCOL_NO_DIALOG"))   # read once: tests print instead of showing boxes
+SILENT = False                                          # --stop --quiet: no message at all (the installer)
 CONNECT_SECONDS = 0.5      # a server on this PC accepts at once; Windows takes 2 s to refuse a closed port
 
 
 def message(text, error=False):
+    if SILENT:
+        return
     if NO_DIALOG or os.environ.get("YGOCOL_NO_DIALOG"):
         print(("ERROR: " if error else "") + text)
         return
@@ -70,6 +76,28 @@ def running():
     if status is None:
         return None
     return name.startswith("YugiohCollection")
+
+
+def this_copy():
+    """True when the app answering on our port runs from this folder (an older app that cannot say: False)."""
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", PORT, timeout=3)
+        conn.request("GET", "/api/setup/where", None, {"Host": "127.0.0.1:%d" % PORT})
+        reply = conn.getresponse()
+        body = reply.read()
+        conn.close()
+        if reply.status != 200:
+            return False
+        import json
+        folder = json.loads(body.decode("utf-8")).get("app_folder") or ""
+        if not folder:
+            return False
+        try:                                   # one may be the short 8.3 form Windows gives some folders
+            return os.path.samefile(folder, ROOT)
+        except OSError:
+            return os.path.normcase(os.path.realpath(folder)) == os.path.normcase(os.path.realpath(ROOT))
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def rotate_log():
@@ -209,8 +237,13 @@ def open_app():
 
 
 def main(args=None):
+    global SILENT
     args = sys.argv[1:] if args is None else args
     if "--stop" in args:
+        SILENT = "--quiet" in args
+        if "--only-this-copy" in args and running() and not this_copy():
+            message("Another copy of Yu-Gi-Oh! Collection is running, so it was left running.")
+            return
         state = running()
         closed = desktop.OneWindow(DATA, PORT).close_other()
         if state is None:

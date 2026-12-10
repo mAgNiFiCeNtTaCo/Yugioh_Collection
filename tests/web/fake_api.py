@@ -69,6 +69,20 @@ SEVEN = ["Super Rare", "Ultra Rare", "Secret Rare", "Platinum Secret Rare", "Qua
          "Prismatic Ultimate Rare", "Prismatic Collector's Rare"]
 
 
+# Getting Started (H4): the status the fake server starts with
+def fake_setup(show=False, portable=False, chain=False, auto_start=(), states=None):
+    states = dict({"cards": "todo", "pictures": "blocked", "scanner": "todo", "index": "blocked"}, **(states or {}))
+    steps = []
+    for step in ("cards", "pictures", "scanner", "index"):
+        st = states[step]
+        steps.append({"id": step, "state": st, "progress": 1.0 if st == "done" else 0.0, "job_id": None,
+                      "message": "Needs step 1 (the card list) first." if st == "blocked" else "",
+                      "can_start": st not in ("blocked", "done", "manual")})
+    return {"show": show, "began": True, "finished": False, "version": "1.0.0-test", "bundled": True,
+            "portable": portable, "data_dir": "C:\\Users\\me\\AppData\\Local\\Yugioh_Collection\\data",
+            "steps": steps, "chain": chain, "resume": False, "auto_start": list(auto_start), "scanner_size": "about 1 GB"}
+
+
 class State:
     def __init__(self):
         self.lock = threading.RLock()
@@ -78,6 +92,7 @@ class State:
     def reset(self):
         self.fail, self.missing = {}, []
         self.asian, self.asian_checked, self.old_server = {}, set(), False
+        self.setup = fake_setup()                               # Getting Started (H4): closed unless a test opens it
         self.log = []
         self.cards, self.printings = {}, {}
         pid = 0
@@ -756,6 +771,63 @@ def r_status(q, body, p):
             "scanner": "ready", "data_dir_ok": True, "sources": []}
 
 
+# ---- Getting Started (H4): four steps; each look moves a running step on, so a test sees it work then finish
+
+def setup_step(step):
+    for row in S.setup["steps"]:
+        if row["id"] == step:
+            return row
+    raise Refuse(400, "Say which step: cards, pictures, scanner or index.")
+
+
+def setup_view():
+    for row in S.setup["steps"]:
+        if row["state"] == "running":
+            row["progress"] = round(min(1.0, row["progress"] + 0.25), 2)
+            row["message"] = "Working: %d%%" % int(row["progress"] * 100)
+            if row["progress"] >= 1:
+                row.update(state="done", message="Finished.", can_start=False)
+                if row["id"] == "cards":
+                    setup_step("pictures").update(state="todo", can_start=True, message="")
+    S.setup["finished"] = all(r["state"] in ("done", "skipped") for r in S.setup["steps"])
+    if S.setup["finished"]:
+        S.setup["chain"] = False
+    return S.setup
+
+
+@route("GET", "/api/setup/status")
+def r_setup_status(q, body, p):
+    return setup_view()
+
+
+@route("POST", "/api/setup/start")
+def r_setup_start(q, body, p):
+    row = setup_step((body or {}).get("step"))
+    if not row["can_start"]:
+        raise Refuse(409, row["message"] or "That step cannot start yet.")
+    row.update(state="running", progress=0.0, message="Starting", can_start=False, job_id="setup-" + row["id"])
+    return {"job_id": row["job_id"]}
+
+
+@route("POST", "/api/setup/skip")
+def r_setup_skip(q, body, p):
+    setup_step((body or {}).get("step")).update(state="skipped", can_start=True, message="")
+    return setup_view()
+
+
+@route("POST", "/api/setup/all")
+def r_setup_all(q, body, p):
+    S.setup["chain"] = True
+    setup_step("cards").update(state="running", progress=0.0, message="Starting", can_start=False)
+    return {"started": True, "message": "Downloading everything. You can keep using the app meanwhile."}
+
+
+@route("POST", "/api/setup/close")
+def r_setup_close(q, body, p):
+    S.setup["show"] = False
+    return {"ok": True}
+
+
 def start_job(name):
     job = {"job_id": "job%d" % S.next_job, "name": name, "state": "running", "progress": 0.0, "message": "Starting",
            "started_at": NOW, "finished_at": None}
@@ -1126,6 +1198,8 @@ class Handler(BaseHTTPRequestHandler):
                 S.missing = data.get("missing") or []
                 S.asian = data.get("asian") or {}               # item id -> the asian-code answer
                 S.old_server = bool(data.get("old_server"))     # act like the app before 2026-12-10 (H2)
+                if "setup" in data:                             # Getting Started (H4): {"show": true, ...}
+                    S.setup = fake_setup(**data["setup"])
             return self.send_json(200, {"ok": True})
         if path.startswith("/api/"):
             return self.api(method, path, query, raw)

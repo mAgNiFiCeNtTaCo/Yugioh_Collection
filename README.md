@@ -44,6 +44,29 @@ allows it. The photos are never part of this repository.
 
 ## Install (Windows 10 or 11)
 
+### The easy way: the installer
+
+1. Open the project's [Releases page](https://github.com/mAgNiFiCeNtTaCo/Yugioh_Collection/releases) and
+   download `YugiohCollection-Setup-<version>.exe` (about 25 MB).
+2. Run it. It installs for your Windows user only, so it does not ask for an administrator password. It
+   brings its own Python; nothing else on the PC changes.
+3. Leave "Download the card scanner too (about 1 GB)" ticked if you want to scan cards from photos. You can
+   also add the scanner later.
+4. When the app opens, the **Getting Started** screen downloads the card list and prices, the card pictures
+   (about 3 GB, 45 to 90 minutes), the scanner and its picture index. Press **Download everything** and keep
+   using the app meanwhile. If you close the app, it carries on the next time it opens. You can open the
+   screen again from the Backups and Settings tab.
+
+The installer is not signed, so Windows may show a blue box: "Windows protected your PC". Press
+**More info**, then **Run anyway**. If you would rather not run an installer, download
+`YugiohCollection-<version>-portable.zip` from the same page instead, unzip it anywhere (a USB drive works)
+and double-click **Start Yu-Gi-Oh! Collection**. The zip copy keeps its data in a `data` folder next to it.
+
+Uninstalling (Settings, Apps, Yu-Gi-Oh! Collection) removes the program and leaves your collection, photos
+and backups in the data folder. Install again and everything is still there.
+
+### From the source
+
 1. Install [Python 3.14](https://www.python.org/downloads/) (tick "Add python.exe to PATH").
 2. Download this project and open a terminal in its folder.
 3. Make the project's own Python environment and install the scanner's packages:
@@ -84,8 +107,9 @@ own window. When the app was not running yet, the window shows "Starting..." for
 again while the window is open brings that window to the front.
 
 Closing the window closes only the window. The app keeps running in the background, so the iPhone page,
-the daily price refresh and the backups keep working. To stop everything, run
-`.venv\Scripts\pythonw.exe launch.pyw --stop`. Everything is saved.
+the daily price refresh and the backups keep working. To stop everything, open **Stop Yu-Gi-Oh! Collection**
+from the Start menu (installer), double-click **Stop Yu-Gi-Oh! Collection** in the zip's folder, or, in a
+copy from the source, run `.venv\Scripts\pythonw.exe launch.pyw --stop`. Everything is saved.
 
 If you prefer your browser, run `.venv\Scripts\pythonw.exe launch.pyw --browser`. The page is at
 `http://127.0.0.1:5680/`, and only this PC can reach that address. Links to other sites, such as eBay's
@@ -109,7 +133,8 @@ devices. Nothing is opened to the internet.
 ## Your data and backups
 
 Everything lives in `%LOCALAPPDATA%\Yugioh_Collection\data`: the database, your scan photos, the card
-pictures, and the backups folder.
+pictures, and the backups folder. The zip copy keeps the same things in the `data` folder next to it
+instead.
 
 - The app makes a backup once a day while it is open (it checks when it starts and every hour), and
   before every import and every restore.

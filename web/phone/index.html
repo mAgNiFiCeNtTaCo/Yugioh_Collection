@@ -111,9 +111,28 @@
   <div id="review"></div>
 </main>
 
+<main id="view-cards" class="view" hidden>
+  <div class="row-head">
+    <h2 id="cards-title">Your cards</h2>
+  </div>
+  <div id="cards-profile-box" hidden>
+    <div id="cards-profiles" class="seg" role="group" aria-label="Profiles"></div>
+  </div>
+  <label class="sort-row"><span>Sort</span>
+    <select id="cards-sort" class="field" aria-label="Sort"></select>
+  </label>
+  <p id="cards-msg" class="msg" role="alert" hidden></p>
+  <ul id="cards" class="rows cards"></ul>
+  <p id="cards-empty" class="hint" hidden></p>
+  <p id="cards-count" class="hint" hidden></p>
+  <button id="cards-more" class="btn" type="button" hidden>Show more</button>
+  <p class="hint">Prices are what one copy is worth, with where the price came from and its date. What you paid and your profits stay on the PC.</p>
+</main>
+
 <nav id="tabs" class="tabs" hidden>
   <button id="tab-scan" type="button" class="on">Scan</button>
   <button id="tab-review" type="button">Review <span id="badge" class="badge" hidden>0</span></button>
+  <button id="tab-cards" type="button">Cards</button>
 </nav>
 
 <div id="toast" class="toast" role="status" hidden></div>

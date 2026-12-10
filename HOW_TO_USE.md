@@ -4,6 +4,12 @@ Start the app by double-clicking **Yu-Gi-Oh! Collection** on the Desktop. It ope
 Closing the window leaves the app running for the iPhone page and the daily price refresh. Installing, the
 first download and how to stop everything are in [README.md](README.md).
 
+**Getting Started.** The first time the app opens with nothing in it, the **Getting Started** screen shows
+four steps: the card list and prices, the card pictures (about 3 GB, 45 to 90 minutes), the card scanner
+(optional) and the scanner's picture index. Press **Download everything**, or start or skip each step on its
+own. You can keep using the app meanwhile; closing the screen or the app does not lose the work. To open it
+again, press **Getting Started** on the Backups and Settings tab.
+
 The pictures on this page use made-up cards, sets and prices, so no real card art is shown.
 
 Along the top are six tabs: **Collection**, **Add**, **Review**, **Value**, **Import / Export**, and
@@ -65,6 +71,16 @@ On the left is your photo with the card outlined. On the right:
 
 **Accept all confident** adds every card the scanner is sure about that has only one possible rarity, each
 as 1 copy with your usual condition and language. It asks first.
+
+### Prices on the iPhone
+
+The phone's **Cards** tab lists your cards with what one copy is worth, where that price came from and its
+date, for example "$12.50 each" and "TCGplayer market price, 2026-12-08". Under it is TCGplayer's lowest
+asking price, the same line as on the PC (not shown for graded cards). A card without a price says "no price
+data". The most valuable cards come first; the **Sort** box also has Price: low to high, Name A to Z and
+Newest first, and the phone remembers your choice. The list follows the profile you picked. What you paid and
+your profits are never sent to the phone: they stay on the PC. Anyone holding your unlocked phone can see
+these prices. If the tab asks for a restart, close the app on the PC and open it again.
 
 ### Photos that scan well
 

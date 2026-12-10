@@ -45,13 +45,25 @@ def available() -> tuple[bool, str]:
             except (ImportError, ValueError):
                 missing.append(name)
         if missing:
+            from .. import paths
+            if paths.bundled():                  # the installer's or the zip's copy: one button does it
+                how = ("To add it, open Backups and Settings, press Getting Started and download the card "
+                       "scanner (about 1 GB).")
+            else:
+                how = ("To install them, open a command window in the project folder and run: "
+                       ".venv\\Scripts\\python.exe -m pip install -r requirements.txt.")
             _checked = (False, "The scanner is switched off: this PC is missing program parts it needs ("
-                        + ", ".join(missing) + "). To install them, open a command window in the project "
-                        "folder and run: .venv\\Scripts\\python.exe -m pip install -r requirements.txt. "
-                        "Until then, add cards by search.")
+                        + ", ".join(missing) + "). " + how + " Until then, add cards by search.")
         else:
             _checked = (True, "")
     return _checked
+
+
+def recheck() -> None:
+    """Look for the scanner's packages again (they were just installed while the app runs)."""
+    global _checked
+    importlib.invalidate_caches()
+    _checked = None
 
 
 def status() -> str:

@@ -46,7 +46,7 @@ from . import __version__, db, paths
 
 ROUTE_MODULES = ["ygocol.api_collection", "ygocol.api_ref", "ygocol.api_prices", "ygocol.api_value",
                  "ygocol.api_scan", "ygocol.api_io", "ygocol.phone", "ygocol.api_art",
-                 "ygocol.api_guide"]
+                 "ygocol.api_guide", "ygocol.api_setup"]
 SERVER_NAME = "YugiohCollection/" + __version__
 BODY_MAX = 40 * 1024 * 1024           # photos
 JSON_MAX = 8 * 1024 * 1024

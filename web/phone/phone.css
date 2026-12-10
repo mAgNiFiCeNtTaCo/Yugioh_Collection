@@ -370,6 +370,19 @@ section { margin-top: 26px; }
 .chip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #profile-hint { margin-top: 8px; }
 
+/* ---- the Cards tab (prices) */
+.sort-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: var(--dim); font-size: 15px; }
+.sort-row select.field { flex: 1; min-height: 48px; }
+.rows.cards li { align-items: flex-start; padding: 10px 12px; }
+.rows .card-thumb { width: 52px; height: 76px; border-radius: 6px; object-fit: cover; }
+.rows .what b { white-space: normal; }
+.rows .what .price { margin-top: 4px; color: var(--text); font-size: 17px; font-weight: 700; }
+.rows .what .price.none { color: var(--dim); font-size: 15px; font-weight: 400; }
+.rows .what .src { font-size: 13px; }
+.rows .what .ask { margin-top: 2px; color: var(--text); font-size: 14px; }
+#cards-msg:empty { display: none; }
+#cards-more { margin-top: 4px; }
+
 /* ---- look-up buttons (open in Safari) */
 .looks { display: flex; flex-wrap: wrap; gap: 8px; }
 a.btn { text-decoration: none; }

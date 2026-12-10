@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BRANCH = "public"
-PUBLIC = ["ygocol", "web", "tests", "tools", "assets", "docs", "README.md", "HOW_TO_USE.md", "LICENSE",
+PUBLIC = ["ygocol", "web", "tests", "tools", "assets", "docs", "installer", "README.md", "HOW_TO_USE.md", "LICENSE",
           "requirements.txt", "run.py", "launch.pyw", ".gitignore"]
 MAX_BYTES = 5 * 1024 * 1024
 # words that must never be public: home paths, the local projects folder, the tailnet name, the account email

@@ -1,7 +1,9 @@
-// The iPhone scan page: sign-in, the Scan tab (camera button, upload queue) and the Review tab.
+// The iPhone scan page: sign-in, the Scan tab (camera button, upload queue), the Review tab and the Cards tab
+// (the owner's cards with their prices).
 import { get, post, h, hooks, remember } from './phone-api.js';
 import { createQueue, newId } from './phone-queue.js';
 import { createReview } from './phone-review.js';
+import { createCards } from './phone-cards.js';
 import { checkPhoto, SENTENCES, summary } from './phone-check.js';
 
 const $ = (id) => document.getElementById(id);
@@ -52,10 +54,9 @@ function banner() {
 }
 
 function show(name) {
-  for (const view of ['login', 'scan', 'review']) $('view-' + view).hidden = view !== name;
+  for (const view of ['login', 'scan', 'review', 'cards']) $('view-' + view).hidden = view !== name;
   $('tabs').hidden = name === 'login';
-  $('tab-scan').className = name === 'scan' ? 'on' : '';
-  $('tab-review').className = name === 'review' ? 'on' : '';
+  for (const t of ['scan', 'review', 'cards']) $('tab-' + t).className = name === t ? 'on' : '';
   document.body.dataset.view = name;
   banner();
 }
@@ -232,18 +233,22 @@ function profileName() {
 function setProfile(id) {
   remember('profile', id === null ? null : Number(id));
   drawProfiles();
-  drawRecent();
+  if (tab === 'cards') cards.load();
+  else drawRecent();
 }
 
 function drawProfiles() {
   const box = $('profile-box');
   box.hidden = !lists || !lists.length;
+  $('cards-profile-box').hidden = box.hidden;
   if (box.hidden) return;
   const on = profileId();
   const chip = (id, label) => h('button', { type: 'button', class: on === id ? 'chip on' : 'chip',
     'aria-pressed': on === id ? 'true' : 'false', 'data-profile': id === null ? '' : String(id),
     onclick: () => setProfile(id) }, label);
-  $('profiles').replaceChildren(chip(null, 'All cards'), ...lists.map((l) => chip(l.list_id, l.name)));
+  const chips = () => [chip(null, 'All cards'), ...lists.map((l) => chip(l.list_id, l.name))];
+  $('profiles').replaceChildren(...chips());
+  $('cards-profiles').replaceChildren(...chips());     // the same choice, on the Cards tab too
   const name = profileName();
   $('profile-hint').textContent = name ? `Cards you confirm in Review go into ${name}.`
     : 'Showing every card. Tap a list to see only its cards and to add new cards to it.';
@@ -383,6 +388,16 @@ const review = createReview($('review'), {
   onAdded: () => { drawRecent(); },
 });
 
+// ---------------------------------------------------------------------------- the Cards tab
+const cards = createCards({
+  list: $('cards'), count: $('cards-count'), empty: $('cards-empty'), more: $('cards-more'), sort: $('cards-sort'),
+  title: $('cards-title'),
+}, {
+  profileId,
+  profileName,
+  onError: (text) => { const m = $('cards-msg'); m.textContent = text; m.hidden = !text; },
+});
+
 async function checkPending() {
   let data;
   try {
@@ -405,6 +420,8 @@ function openTab(name) {
   if (name === 'review') {
     $('review-new').hidden = true;
     review.load();
+  } else if (name === 'cards') {
+    loadLists().finally(() => cards.load());
   } else {
     loadLists().finally(drawRecent);
   }
@@ -514,6 +531,7 @@ async function start() {
   $('sign-out').addEventListener('click', logout);
   $('tab-scan').addEventListener('click', () => openTab('scan'));
   $('tab-review').addEventListener('click', () => openTab('review'));
+  $('tab-cards').addEventListener('click', () => openTab('cards'));
   $('review-load').addEventListener('click', () => { $('review-new').hidden = true; review.load(); });
   window.addEventListener('online', () => { queue.kick(); tick(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { queue.kick(); tick(); } });

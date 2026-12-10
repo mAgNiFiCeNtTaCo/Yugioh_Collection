@@ -4,6 +4,7 @@ import { get, post, put, del, postRaw, qs, api } from './api.js';
 import { toast, showError, note, problemNote, loadInto, options, field, askConfirm, changed, localTime } from './ui.js';
 import { buildHistory, showHistory } from './history.js';
 import { store, setting, loadSettings, loadLists, listOptions, LANGUAGES, CONDITIONS } from './state.js';
+import { openSetup } from './setup.js';
 
 const el = {};
 let built = false;
@@ -14,7 +15,7 @@ function when(t) {
 }
 
 // What a background job is called on the page (never its internal name) and what its state means.
-const JOB_NAMES = { refresh: 'Price refresh', catalog: 'Card data download' };
+const JOB_NAMES = { refresh: 'Price refresh', catalog: 'Card data download', scanner: 'Card scanner download', index: 'Scanner picture index' };
 const JOB_STATES = { queued: 'Waiting to start', running: 'Working...', done: 'Finished', failed: 'Stopped' };
 
 function jobName(j) {
@@ -57,6 +58,7 @@ async function loadStatus() {
   await loadInto(el.status, get('/api/status'), (s) => {
     const empty = !Number(s.cards);
     const scanner = { ready: 'ready', loading: 'starting up', off: 'off (scanning by photo is not available; search by hand still works)' };
+    el.version.textContent = 'Yu-Gi-Oh! Collection ' + String(s.version || '');
     return [
       empty ? h('p', { class: 'note note-wait', id: 'first-run', text: 'The card data has not been downloaded yet. Press Download card data: it takes a few minutes the first time and you can keep using the app meanwhile.' }) : null,
       h('dl', { class: 'facts facts-wide' },
@@ -418,15 +420,19 @@ function build(root) {
   refresh.addEventListener('click', () => startJob('/api/prices/refresh', { scope: 'all' }, refresh, () => { loadSources(); }));
   const catalog = h('button', { type: 'button', class: 'btn', id: 'refresh-catalog', text: 'Download card data' });
   catalog.addEventListener('click', () => startJob('/api/catalog/refresh', {}, catalog, () => { loadStatus(); }));
+  const setup = h('button', { type: 'button', class: 'btn', id: 'open-setup', text: 'Getting Started', title: 'The first-run steps: card list, pictures, card scanner, picture index', onclick: () => openSetup() });
+  el.version = h('span', { id: 'app-version', text: 'Yu-Gi-Oh! Collection' });
   fill(root,
     h('div', { class: 'cols2' },
       h('section', { class: 'panel' }, h('h3', { text: 'Card data and prices' }), el.status,
-        h('div', { class: 'toolbar' }, refresh, catalog), el.jobs,
+        h('div', { class: 'toolbar' }, refresh, catalog, setup), el.jobs,
         h('h4', { text: 'Price sources' }), el.sources),
       buildBackups()),
     h('div', { class: 'cols2' }, buildSettingsForm(), h('div', null, buildWhatnot(), buildKey(),
       h('section', { class: 'panel' }, h('h3', { text: 'Phone scanning' }), el.phone))),
-    buildHistory());
+    buildHistory(),
+    h('footer', { class: 'app-foot' }, h('span', { class: 'gs-mark', 'aria-hidden': 'true' }), el.version,
+      h('button', { type: 'button', class: 'linklike', id: 'foot-setup', text: 'Getting Started', onclick: () => openSetup() })));
   built = true;
 }
 

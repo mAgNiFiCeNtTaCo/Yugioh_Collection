@@ -250,8 +250,11 @@ A card you flag as a suspected fake or proxy is not given a value.
 
 ### Where prices come from
 
-- **TCGplayer market price**, refreshed once a day. This is TCGplayer's own figure based on recent sales
-  there. It is available for English cards.
+- **TCGplayer market price** and **lowest ask**. TCGplayer's numbers come out once a day (about 2 PM US
+  Central time); the app looks for them every hour while it runs, so they arrive within the hour. The market
+  price is TCGplayer's own figure based on recent sales there. It is available for English cards.
+- **Open on TCGplayer** opens that exact printing on TCGplayer in your browser, with the live listings: use it
+  right before a sale. The app reads nothing from TCGplayer's website.
 - **Prices you type in**: on a card press **Add a price you saw** and say whether it was a sold price or
   an asking price, and where.
 - **Open eBay sold listings** opens eBay's own search in your browser so you can look. The app does not

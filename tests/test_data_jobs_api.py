@@ -86,6 +86,38 @@ class JobTests(DataCase):
         status.meta_set(self.conn, "last_refresh_at", "2026-01-01T00:00:00Z")
         self.assertTrue(jobs.refresh_due(self.conn))
 
+    def test_prices_are_looked_for_every_hour(self):
+        import time
+        self.assertTrue(jobs.prices_due(self.conn))                       # never asked
+        status.meta_set(self.conn, "tcgcsv_checked_at", time.time() - 600)
+        self.assertFalse(jobs.prices_due(self.conn))                      # asked 10 minutes ago
+        status.meta_set(self.conn, "tcgcsv_checked_at", time.time() - 3700)
+        self.assertTrue(jobs.prices_due(self.conn))                       # over an hour ago
+
+    def test_scheduler_tick_full_refresh_then_hourly_price_checks(self):
+        import time
+        started = []
+
+        def start(name, fn, *args):
+            started.append((name, fn, args))
+        state = {}
+        # the full refresh is due: it runs (it includes the prices)
+        self.assertEqual(jobs.scheduler_tick(state, self.conn, now=0, start=start), "all")
+        self.assertEqual(started[-1], ("refresh", jobs.refresh, ("all",)))
+        # done a minute later; TCGCSV was asked then
+        status.meta_set(self.conn, "last_refresh_at", db.now_iso())
+        status.meta_set(self.conn, "tcgcsv_checked_at", time.time())
+        self.assertIsNone(jobs.scheduler_tick(state, self.conn, now=60, start=start))
+        # an hour on: only the price check, under the same job name (never two at once)
+        status.meta_set(self.conn, "tcgcsv_checked_at", time.time() - 3700)
+        self.assertEqual(jobs.scheduler_tick(state, self.conn, now=3700, start=start), "prices")
+        self.assertEqual(started[-1], ("refresh", jobs.price_check, ()))
+        # TCGCSV down (the check failed, so it still looks due): not asked again within the hour
+        self.assertIsNone(jobs.scheduler_tick(state, self.conn, now=3760, start=start))
+        self.assertIsNone(jobs.scheduler_tick(state, self.conn, now=7200, start=start))
+        self.assertEqual(jobs.scheduler_tick(state, self.conn, now=7300, start=start), "prices")
+        self.assertEqual(len(started), 3)
+
 
 class RefreshTests(DataCase):
     def serve(self):
@@ -119,6 +151,24 @@ class RefreshTests(DataCase):
         calls = self.web.count("tcgcsv.com")
         jobs.refresh(lambda f, m=None: None, "owned", client=self.client)
         self.assertEqual(self.web.count("tcgcsv.com"), calls)
+
+    def test_hourly_price_check_downloads_only_when_tcgcsv_has_new_prices(self):
+        self.serve()
+        first = jobs.price_check(lambda f, m=None: None, client=self.client, recheck_after=0)
+        self.assertIn("New TCGplayer prices of 2026-12-08", first)
+        self.assertEqual(self.one("SELECT COUNT(*) FROM tcg_prices"), 11)
+        self.assertEqual(self.one("SELECT COUNT(*) FROM fx_rates"), 0)         # prices only, nothing else
+        self.assertEqual(self.one("SELECT COUNT(*) FROM banlist"), 0)
+        # nothing new published: one small question, no price downloads
+        calls = self.web.count("tcgcsv.com")
+        same = jobs.price_check(lambda f, m=None: None, client=self.client, recheck_after=0)
+        self.assertIn("up to date", same)
+        self.assertEqual(self.web.count("tcgcsv.com"), calls + 1)
+        # TCGCSV publishes the next day's prices: they come in
+        self.web.routes[tcgcsv.URL_UPDATED] = "2026-12-09T20:06:35+0000"
+        new = jobs.price_check(lambda f, m=None: None, client=self.client, recheck_after=0)
+        self.assertIn("New TCGplayer prices of 2026-12-09", new)
+        self.assertGreater(self.web.count("tcgcsv.com"), calls + 1)
 
     def test_one_source_down_does_not_stop_the_others(self):
         self.serve()

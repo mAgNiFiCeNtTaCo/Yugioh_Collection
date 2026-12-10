@@ -46,7 +46,7 @@ LABELS = {
     "default_condition": "The default condition",
     "page_size": "Cards per page",
     "currency_display": "The currency",
-    "price_refresh_hours": "Hours between price refreshes",
+    "price_refresh_hours": "Hours between full refreshes",
     "keep_scan_photos": "Keep scan photos",
     "scan_use_ollama": "Use the local AI model to read hard set codes",
     "tcg_photos": "Show TCGplayer's photo of the exact printing",

@@ -174,6 +174,16 @@ function priceChartingLink(it) {
   return h('a', { class: 'btn btn-small', id: 'pricecharting-link', href: url, target: '_blank', rel: 'noopener noreferrer', title: 'Opens PriceCharting in your browser. The app reads nothing from PriceCharting.', text: 'Look up on PriceCharting' });
 }
 
+// The exact TCGplayer product (the one the price comes from) in the owner's browser, to see the live listings
+// before a sale. The app reads nothing from tcgplayer.com; net.py refuses it.
+function tcgplayerLink(it) {
+  const id = Number(it.price_product_id);
+  if (!Number.isInteger(id) || id <= 0) return [];
+  return [h('a', { class: 'btn btn-small', id: 'tcgplayer-link', href: 'https://www.tcgplayer.com/product/' + id, target: '_blank', rel: 'noopener noreferrer',
+    title: 'Opens this printing on TCGplayer in your browser, with the live listings. The prices in the app are from TCGplayer\'s daily numbers. The app reads nothing from TCGplayer\'s site.',
+    text: 'Open on TCGplayer' })];
+}
+
 function addPriceDialog(it) {
   // the last choices come back, so pricing a stack of cards from one site is a few keys each
   const last = recall('lastPrice', {}) || {};
@@ -388,7 +398,7 @@ function draw(it) {
   if (owned) {
     actions.append(
       h('button', { type: 'button', class: 'btn btn-small', id: 'card-add-price', text: 'Add a price you saw', onclick: () => addPriceDialog(it) }),
-      ebayLink(it), priceChartingLink(it), ...asianLinks(it),
+      ...tcgplayerLink(it), ebayLink(it), priceChartingLink(it), ...asianLinks(it),
       h('button', { type: 'button', class: 'btn btn-small', id: 'card-sell', text: 'Mark as sold', onclick: () => sellDialog(it) }),
       h('button', { type: 'button', class: 'btn btn-small', id: 'card-alert', text: 'Price alert', onclick: () => alertDialog(it) }));
   }

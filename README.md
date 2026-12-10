@@ -189,7 +189,8 @@ sold listings, always open in your browser.
 If the app's window cannot start, the app opens as a Microsoft Edge window, and if that cannot start either,
 in your browser. `server.log` in the data folder says which was used and why.
 
-Prices refresh by themselves once a day while the app is running, and whenever you press Refresh prices.
+TCGplayer's prices come out once a day. While the app is running it looks for them every hour (one small
+file, nothing downloaded until there is something new), and whenever you press Refresh prices.
 
 ## Use your iPhone as the camera (optional)
 

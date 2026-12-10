@@ -220,6 +220,8 @@ class PageTest(unittest.TestCase):
         pc = browser.js("document.querySelector('#pricecharting-link').href")
         self.assertTrue(pc.startswith("https://www.pricecharting.com/search-products?type=prices&q="))
         self.assertEqual(browser.js("document.querySelector('#pricecharting-link').target"), "_blank")
+        tcg = browser.js("document.querySelector('#tcgplayer-link') && document.querySelector('#tcgplayer-link').href")
+        self.assertRegex(tcg or "", r"^https://www\.tcgplayer\.com/product/\d+$")      # the exact product, opened in the browser
         # add a price you saw
         self.click("#card-add-price")
         browser.wait("document.querySelector('.modal [name=obs_amount]')")
@@ -643,7 +645,8 @@ class StaticTest(unittest.TestCase):
             outside = re.findall(r"https?://[^\s'\"<>)]+", text)
             outside = [u for u in outside if not u.startswith(("http://www.w3.org/", "https://www.ebay.com/sch/",
                                                                    "https://www.pricecharting.com/search-products?",
-                                                                   "https://yuyu-tei.jp/sell/ygo/s/search?", "https://www.google.com/search?q="))]   # links the owner opens; nothing is fetched
+                                                                   "https://yuyu-tei.jp/sell/ygo/s/search?", "https://www.google.com/search?q=",
+                                                                   "https://www.tcgplayer.com/product/"))]   # links the owner opens; nothing is fetched
             self.assertEqual(outside, [], path.name + " names an outside address")
 
     def test_guide_text_covers_every_canonical_rarity(self):

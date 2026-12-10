@@ -2,7 +2,9 @@
 
     job_id = jobs.submit("refresh", jobs.refresh, "all")     fn gets progress(fraction, message) first
     jobs.get(job_id) / jobs.all()                            {job_id, name, state, progress, message, ...}
-    jobs.start_scheduler()                                   the daily refresh thread (the server calls this)
+    jobs.start_scheduler()                                   the refresh thread (the server calls this): the full
+                                                             refresh every price_refresh_hours, and an hourly
+                                                             look for new TCGplayer prices (jobs.price_check)
 
 One job per name at a time: submitting a name that is queued or running returns the job that is already
 there. Job state lives in memory only, so it is gone after a restart. A failed job keeps its message.
@@ -13,6 +15,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import time
 import traceback
 import uuid
 
@@ -190,6 +193,25 @@ def refresh(progress, scope="all", client=None, recheck_after=1200) -> str:
     return " ".join(notes) or "Everything is up to date."
 
 
+def price_check(progress, client=None, recheck_after=1200) -> str:
+    """The hourly job: ask TCGCSV whether it has published new prices (one small file). Only when it has,
+    download them and work out the new values and alerts. TCGCSV publishes once a day (about 20:00 UTC), so
+    new market prices and lowest asks arrive within an hour of that instead of up to a day later."""
+    from . import tcgcsv
+    conn = db.connect()
+    try:
+        progress(0.0, "Looking for new TCGplayer prices")
+        result = tcgcsv.sync(conn, client, lambda f, m: progress(0.9 * f, m), recheck_after=recheck_after)
+        if not result.get("changed"):
+            return result.get("message") or "Prices are up to date."
+        notes = ["New TCGplayer prices of %s." % result.get("price_day")]
+        progress(0.95, "Working out the new values")
+        _after_prices(conn, notes)
+    finally:
+        conn.close()
+    return " ".join(notes)
+
+
 def catalog_refresh(progress, client=None, pictures=True) -> str:
     """The catalogue job: cards, sets, printings; then the pictures that are missing."""
     from . import catalog, images, tcgcsv
@@ -216,6 +238,7 @@ _scheduler_stop = threading.Event()
 FIRST_CHECK_SECONDS = 90
 TICK_SECONDS = 60
 RETRY_HOURS = 1.0
+PRICE_CHECK_HOURS = 1.0       # TCGCSV's last-updated.txt is made for this; prices are downloaded only when new
 
 
 def _refresh_hours(conn) -> float:
@@ -233,29 +256,59 @@ def refresh_due(conn) -> bool:
     return age is None or age >= _refresh_hours(conn)
 
 
+def prices_due(conn) -> bool:
+    """True when TCGCSV has not been asked for new prices in the last PRICE_CHECK_HOURS."""
+    try:
+        checked = float(status.meta_get(conn, "tcgcsv_checked_at") or 0)
+    except (TypeError, ValueError):
+        checked = 0.0
+    age = time.time() - checked
+    return age < 0 or age >= PRICE_CHECK_HOURS * 3600
+
+
+def scheduler_tick(state, conn, now=None, start=None):
+    """One minute of the scheduler. The full refresh (card list, prices, rates, banlist) when its hours are
+    up; otherwise the hourly price check. Each is tried at most once an hour, also when it fails, so a
+    source that is down is not asked every minute. Both run as the 'refresh' job, so never two at once.
+    Returns what it started: 'all', 'prices' or None."""
+    now = time.monotonic() if now is None else now
+    start = start or submit
+
+    def may(key, hours):
+        last = state.get(key)
+        return last is None or now - last >= hours * 3600
+    if refresh_due(conn) and may("full", RETRY_HOURS):
+        state["full"] = now
+        state["prices"] = now
+        start("refresh", refresh, "all")
+        return "all"
+    if prices_due(conn) and may("prices", PRICE_CHECK_HOURS):
+        state["prices"] = now
+        start("refresh", price_check)
+        return "prices"
+    return None
+
+
 def _scheduler_loop():
-    last_attempt = None
-    import time
+    state = {}
     if _scheduler_stop.wait(FIRST_CHECK_SECONDS):
         return
     while not _scheduler_stop.is_set():
         try:
             conn = db.connect()
             try:
-                due = refresh_due(conn)
+                scheduler_tick(state, conn)
             finally:
                 conn.close()
-            if due and (last_attempt is None or time.monotonic() - last_attempt >= RETRY_HOURS * 3600):
-                last_attempt = time.monotonic()
-                submit("refresh", refresh, "all")
         except Exception:
             log.error("scheduler tick failed:\n%s", traceback.format_exc())
         _scheduler_stop.wait(TICK_SECONDS)
 
 
 def start_scheduler() -> bool:
-    """Start the daily refresh thread (once). It checks every minute whether a refresh is due
-    (settings: price_refresh_hours) and runs it as the 'refresh' job. Never blocks a request."""
+    """Start the refresh thread (once). Every minute it checks whether the full refresh is due
+    (settings: price_refresh_hours) or the hourly price check is, and runs it as the 'refresh' job.
+    Never blocks a request."""
     global _scheduler
     with _lock:
         if _scheduler is not None and _scheduler.is_alive():

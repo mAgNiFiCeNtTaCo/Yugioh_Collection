@@ -203,7 +203,7 @@ function buildSettingsForm() {
     const list = options(h('select', { name: 'default_list_id' }), listOptions('No list'), setting('default_list_id', '') == null ? '' : String(setting('default_list_id', '')));
     const size = h('input', { type: 'number', name: 'page_size', min: '10', max: '200', step: '10', value: setting('page_size', 60) });
     const keep = h('input', { type: 'number', name: 'backup_keep', min: '1', max: '365', step: '1', value: setting('backup_keep', 14) });
-    const hours = h('input', { type: 'number', name: 'price_refresh_hours', min: '1', max: '168', step: '1', value: setting('price_refresh_hours', 24) });
+    const hours = h('input', { type: 'number', name: 'price_refresh_hours', min: '1', max: '168', step: '1', value: setting('price_refresh_hours', 24), title: 'Card list, banlist, exchange rates and prices. New TCGplayer prices are also looked for every hour by themselves.' });
     const photos = h('input', { type: 'checkbox', name: 'keep_scan_photos', checked: !!setting('keep_scan_photos', true) });
     // An app that was started before this switch existed does not know it: then it is neither shown nor
     // sent, so the other settings can still be saved until the app is started again.
@@ -233,7 +233,7 @@ function buildSettingsForm() {
       h('h4', { text: 'When adding a card, start with' }),
       h('div', { class: 'form-row' }, field('Language', lang), field('Condition', cond), field('List', list)),
       h('h4', { text: 'App' }),
-      h('div', { class: 'form-row' }, field('Cards per page', size), field('Backups to keep', keep), field('Check prices every (hours)', hours)),
+      h('div', { class: 'form-row' }, field('Cards per page', size), field('Backups to keep', keep), field('Full refresh every (hours)', hours)),
       h('label', { class: 'tick' }, photos, 'Keep the scan photo with each card'),
       knowsTcg ? [h('label', { class: 'tick' }, tcgPhotos, "Show TCGplayer's photo of the exact printing"),
         h('p', { class: 'field-hint', id: 'tcg-photos-about', text: "The photo comes from TCGplayer's picture server, one card at a time, only for cards you own or are looking at. It is kept on this PC only." }),

@@ -1,7 +1,7 @@
 // Starts the page: tabs, keys (Enter confirms, Esc closes, arrows move in review), shared reloads.
 import { h, listOf, own } from './dom.js';
 import { get } from './api.js';
-import { bus, modalOpen, closeTopModal } from './ui.js';
+import { bus, modalOpen, closeTopModal, toast } from './ui.js';
 import { loadSettings, loadLists, loadGuide } from './state.js';
 import { drawProfileBar } from './profile.js';
 import { initCard, cardOpen, closeCard, refreshCard } from './card.js';
@@ -43,6 +43,25 @@ async function reviewBadge() {
     for (const sc of scans) n += Math.max(1, listOf(sc.result, 'cards').length);
     badge.textContent = n ? String(n) : '';
     badge.hidden = n === 0;
+  } catch (e) {
+    badge.hidden = true;
+  }
+}
+
+// New alerts: a count on the Value tab, and a message when one arrives while the page is open.
+let alertsKnown = null;
+async function alertBadge() {
+  const badge = document.getElementById('value-badge');
+  try {
+    const data = await get('/api/alerts/events?unseen=1&limit=5');
+    const n = Number(data.unseen) || 0;
+    badge.textContent = n ? String(n) : '';
+    badge.hidden = n === 0;
+    if (alertsKnown !== null && n > alertsKnown) {
+      const newest = listOf(data, 'events')[0];
+      toast((n - alertsKnown === 1 ? 'New alert: ' : (n - alertsKnown) + ' new alerts. Newest: ') + (newest ? newest.text : '') + ' See the Value tab.');
+    }
+    alertsKnown = n;
   } catch (e) {
     badge.hidden = true;
   }
@@ -111,6 +130,7 @@ async function start() {
   document.addEventListener('keydown', onKey);
   for (const btn of document.querySelectorAll('.tab')) btn.addEventListener('click', () => { location.hash = '#' + btn.dataset.tab; });
   window.addEventListener('hashchange', () => showTab(tabFromHash()));
+  document.addEventListener('ygocol-alerts-seen', alertBadge);
   bus.addEventListener('changed', (e) => {
     if (active === 'collection') collection.refresh();
     if (active === 'value') value.refresh();
@@ -125,6 +145,8 @@ async function start() {
   drawProfileBar();
   showTab(tabFromHash());
   reviewBadge();
+  alertBadge();
+  setInterval(alertBadge, 120000);
   const setup = await maybeOpenSetup();     // the first start of an empty data folder opens Getting Started
   firstRunNote(setup);
   bus.addEventListener('changed', (e) => { if (e.detail === 'setup') firstRunNote(setup); });

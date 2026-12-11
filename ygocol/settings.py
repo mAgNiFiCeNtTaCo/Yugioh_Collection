@@ -33,6 +33,7 @@ DEFAULTS = {
     "scan_use_ollama": False,         # last-resort reading of a set code by a local AI model (slow)
     "tcg_photos": True,               # fetch and show TCGplayer's photo of the exact printing (owner's OK 2026-12-09)
     "card_art_background": True,      # card art, blurred and darkened, behind parts of the PC page (ygocol/artback.py)
+    "notify_pc": True,                # a Windows pop-up when an alert fires (ygocol/notify.py)
 }
 
 LABELS = {
@@ -51,6 +52,7 @@ LABELS = {
     "scan_use_ollama": "Use the local AI model to read hard set codes",
     "tcg_photos": "Show TCGplayer's photo of the exact printing",
     "card_art_background": "Card art in the background",
+    "notify_pc": "Pop-ups on this PC for alerts",
 }
 
 
@@ -105,7 +107,7 @@ def _check(conn, key, value, current):
     if key == "backup_keep":
         return _whole(key, value, 1, 365)
     if key in ("whatnot_sales_enabled", "keep_scan_photos", "scan_use_ollama", "tcg_photos",
-               "card_art_background"):
+               "card_art_background", "notify_pc"):
         return _yes_no(key, value)
     if key == "default_list_id":
         if value is None:

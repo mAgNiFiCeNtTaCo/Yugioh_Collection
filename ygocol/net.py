@@ -15,6 +15,8 @@ Rules it enforces (CONTRACT.md section 9):
 - Retries with back-off on 5xx replies and network errors only. A 429 or a 403 means the site wants us to
   stop: Blocked is raised at once, the host stays off limits for an hour in this run, nothing is retried.
 - An optional on-disk cache (cache_age in seconds).
+- Sending (POST) goes only to SEND_HOSTS, the owner's own notifications: Apple's push service for the phone
+  page and the owner's own Discord webhook. Those hosts are never read from; nothing else is ever posted to.
 - Tests plug in fake replies: Client(transport=fn, clock=fn, sleep=fn), or net.set_default_client(client).
   With net.OFFLINE = True (or the YGOCOL_OFFLINE environment variable) the real transport refuses to run.
 """
@@ -55,6 +57,14 @@ PRICECHARTING_API = ("www.pricecharting.com", "/api/")     # the one allowed cor
 # file names, no query string. Nothing else at tcgplayer.com is ever asked.
 TCG_PHOTO_HOST = "tcgplayer-cdn.tcgplayer.com"
 TCG_PHOTO_PATH = re.compile(r"/product/[0-9]{1,12}_(?:in_1000x1000|200w)\.jpg")
+
+# Hosts the app only SENDS the owner's own notifications to (POST, never GET). See ygocol/notify.py.
+SEND_HOSTS = {
+    "web.push.apple.com": 0.2,            # iPhone notifications for the phone page (Apple's push service)
+    "discord.com": 1.0,                   # the owner's own Discord webhook, /api/webhooks/... only
+}
+DISCORD_HOOK_PATH = re.compile(r"/api/webhooks/[0-9]{5,25}/[A-Za-z0-9_\-]{20,100}")
+PUSH_PATH = re.compile(r"/[A-Za-z0-9_\-=./]{8,500}")
 
 MAX_BYTES = 96 * 1024 * 1024       # biggest reply accepted, packed or unpacked (the card list is ~25 MB)
 BLOCK_SECONDS = 3600               # after a 429 / 403 the host is left alone this long
@@ -131,6 +141,22 @@ def check_url(url: str) -> str:
     return host
 
 
+def check_send_url(url: str) -> str:
+    """Raise Refused unless the address is one the app may send a notification to. Returns the host."""
+    p = urllib.parse.urlsplit(url)
+    host = (p.hostname or "").lower()
+    if (p.scheme != "https" or p.port not in (None, 443) or p.username or p.password or p.query or p.fragment
+            or "?" in url or "#" in url or ".." in p.path.split("/") or "\\" in p.path):
+        raise Refused("That address is not one the app sends notifications to.")
+    if host not in SEND_HOSTS:
+        raise Refused("%s is not one of the places the app sends notifications to." % (host or "That address"))
+    if host == "discord.com" and not DISCORD_HOOK_PATH.fullmatch(p.path):
+        raise Refused("Only a Discord webhook address can be used (discord.com/api/webhooks/...).")
+    if host == "web.push.apple.com" and not PUSH_PATH.fullmatch(p.path):
+        raise Refused("That is not an iPhone notification address.")
+    return host
+
+
 class _CheckedRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         check_url(newurl)
@@ -155,6 +181,28 @@ def _real_transport(url, headers, timeout):
         except Exception:
             pass
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, b""
+
+
+def _real_send(url, headers, body, timeout):
+    """POST -> (status, headers, body). Raises OSError on network trouble. Redirects are not followed."""
+    if OFFLINE or os.environ.get("YGOCOL_OFFLINE"):
+        raise NetError("The network is switched off for this copy of the app, so nothing was sent.")
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    opener = urllib.request.build_opener(_NoRedirects)
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read(65536)
+    except urllib.error.HTTPError as e:
+        try:
+            e.read(4096)
+        except Exception:
+            pass
+        return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, b""
+
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 def _trouble_words(error) -> str:
@@ -188,13 +236,16 @@ def _unpack(body: bytes, headers: dict) -> bytes:
 
 class Client:
     def __init__(self, transport=None, *, clock=time.monotonic, sleep=time.sleep, wall=time.time,
-                 cache_dir=None, retries=3, backoff=2.0, timeout=60, user_agent=USER_AGENT, gaps=None):
+                 cache_dir=None, retries=3, backoff=2.0, timeout=60, user_agent=USER_AGENT, gaps=None,
+                 send_transport=None):
         self.transport = transport or _real_transport
+        self.send_transport = send_transport or _real_send     # (url, headers, body, timeout), POST only
         self.clock, self.sleep, self.wall = clock, sleep, wall
         self._cache_dir = cache_dir
         self.retries, self.backoff, self.timeout = retries, backoff, timeout
         self.user_agent = user_agent
-        self.gaps = dict(HOSTS, **(gaps or {}))
+        self.gaps = dict(HOSTS, **SEND_HOSTS)
+        self.gaps.update(gaps or {})
         self._last = {}                 # host -> clock time the last request started
         self._blocked = {}              # host -> (clock time the block ends, message)
         self._lock = threading.Lock()
@@ -229,6 +280,14 @@ class Client:
     def get_json(self, url, **kw):
         return self.get(url, **kw).json()
 
+    def post(self, url, body: bytes, *, headers=None, timeout=30) -> Reply:
+        """Send one notification (SEND_HOSTS only). Not cached; a network error is tried once more."""
+        host = check_send_url(url)
+        h = {"User-Agent": self.user_agent}
+        h.update(headers or {})
+        status, rh, reply = self._send(url, host, h, timeout, body=body, retries=1)
+        return Reply(url, status, rh, reply, fetched_at=self.wall())
+
     def get_text(self, url, **kw) -> str:
         return self.get(url, **kw).text()
 
@@ -250,7 +309,8 @@ class Client:
         if start > now:
             self.sleep(start - now)
 
-    def _send(self, url, host, headers, timeout):
+    def _send(self, url, host, headers, timeout, body=None, retries=None):
+        retries = self.retries if retries is None else retries
         with self._lock:
             block = self._blocked.get(host)
             if block and self.clock() < block[0]:
@@ -260,11 +320,14 @@ class Client:
             self._wait_turn(host)
             self.requests += 1
             try:
-                status, rh, body = self.transport(url, headers, timeout)
+                if body is None:
+                    status, rh, answer = self.transport(url, headers, timeout)
+                else:
+                    status, rh, answer = self.send_transport(url, headers, body, timeout)
             except NetError:
                 raise
             except (OSError, ValueError) as e:          # timeouts, resets, DNS, TLS
-                if attempt >= self.retries:
+                if attempt >= retries:
                     raise NetError("Could not reach %s (%s). The last good data is kept." %
                                    (host, _trouble_words(e))) from None
                 self.sleep(self.backoff * (2 ** attempt))
@@ -279,7 +342,7 @@ class Client:
                     self._blocked[host] = (self.clock() + BLOCK_SECONDS, message)
                 raise Blocked(message, status=status)
             if status in RETRY_STATUSES:
-                if attempt >= self.retries:
+                if attempt >= retries:
                     raise NetError("%s is having trouble on its side (server error %d). The last good data is kept." %
                                    (host, status), status=status)
                 self.sleep(self.backoff * (2 ** attempt))
@@ -290,7 +353,7 @@ class Client:
             if not (200 <= status < 300):
                 raise NetError("%s gave an answer the app did not expect (its code %d)." % (host, status),
                                status=status)
-            return status, rh, body
+            return status, rh, answer
 
     def _cache_paths(self, url, tag):
         base = self._cache_dir if self._cache_dir is not None else paths.cache_dir() / "net"

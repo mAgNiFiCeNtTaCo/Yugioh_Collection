@@ -461,12 +461,95 @@ async function tick() {
   await checkPending();
 }
 
+// ---------------------------------------------------------------------------- notifications (Web Push)
+function pushSupported() {
+  return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+}
+
+function keyBytes(text) {
+  const b64 = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4);
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+}
+
+async function currentPush() {
+  const reg = await navigator.serviceWorker.ready;
+  return reg.pushManager.getSubscription();
+}
+
+async function drawNotify() {
+  const box = $('notify-box');
+  box.hidden = false;
+  $('notify-on').hidden = true;
+  $('notify-off').hidden = true;
+  if (!pushSupported()) {
+    setText($('notify-text'), navigator.standalone === false
+      ? 'To get price alerts here, add this page to your home screen (Share, then Add to Home Screen) and open it from the icon.'
+      : 'This browser cannot show notifications. On an iPhone you need iOS 16.4 or newer, with the app opened from its home screen icon.');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    setText($('notify-text'), 'Notifications are blocked for this app. Allow them in the iPhone\'s Settings, Notifications, then come back here.');
+    return;
+  }
+  let on = false;
+  try {
+    const sub = await currentPush();
+    if (sub) on = !!(await get('/api/phone/push?endpoint=' + encodeURIComponent(sub.endpoint))).on;
+  } catch (e) {
+    // the PC is not reachable: show the button, it says so when pressed
+  }
+  setText($('notify-text'), on
+    ? 'On. When a price alert fires on the PC, it shows up here.'
+    : 'Get a notification when a card you own moves by the percent set on the PC (Value tab, Alerts).');
+  $('notify-on').hidden = on;
+  $('notify-off').hidden = !on;
+}
+
+async function notifyOn() {
+  $('notify-on').disabled = true;
+  try {
+    const allowed = await Notification.requestPermission();     // asked straight from the tap, as iOS wants
+    if (allowed !== 'granted') {
+      toast('Notifications were not allowed.', true);
+      return;
+    }
+    const { key } = await get('/api/phone/push');
+    const reg = await navigator.serviceWorker.ready;
+    const old = await reg.pushManager.getSubscription();
+    if (old) await old.unsubscribe();                            // a fresh sign-up with the PC's current key
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+    const plain = sub.toJSON();
+    await post('/api/phone/push', { endpoint: plain.endpoint, keys: plain.keys });
+    toast('Notifications are on.');
+  } catch (e) {
+    toast(e.status === 0 ? 'The PC is not reachable. Is it on, with the app open?' : (e.message || 'Notifications could not be turned on.'), true);
+  } finally {
+    $('notify-on').disabled = false;
+    drawNotify();
+  }
+}
+
+async function notifyOff() {
+  try {
+    const sub = await currentPush();
+    if (sub) {
+      await post('/api/phone/push', { endpoint: sub.endpoint, off: true });
+      await sub.unsubscribe();
+    }
+    toast('Notifications are off on this phone.');
+  } catch (e) {
+    toast(e.status === 0 ? 'The PC is not reachable. Is it on, with the app open?' : e.message, true);
+  }
+  drawNotify();
+}
+
 function enter() {
   signedIn = true;
   remember('signed', true);
   logoArt();                                   // card pictures answer only a signed-in phone
   openTab('scan');
   drawSent();
+  drawNotify();
   queue.kick();
   tick();
 }
@@ -493,6 +576,15 @@ async function login(ev) {
 }
 
 async function logout() {
+  try {
+    const sub = pushSupported() ? await currentPush() : null;
+    if (sub) {
+      await post('/api/phone/push', { endpoint: sub.endpoint, off: true });     // signed out: no more alerts here
+      await sub.unsubscribe();
+    }
+  } catch (e) {
+    // the PC forgets this phone's sign-up anyway when a new PIN is made
+  }
   try {
     await post('/api/phone/logout', {});
   } catch (e) {
@@ -529,6 +621,8 @@ async function start() {
   drawGuide();
   $('send-now').addEventListener('click', () => queue.kick());
   $('sign-out').addEventListener('click', logout);
+  $('notify-on').addEventListener('click', notifyOn);
+  $('notify-off').addEventListener('click', notifyOff);
   $('tab-scan').addEventListener('click', () => openTab('scan'));
   $('tab-review').addEventListener('click', () => openTab('review'));
   $('tab-cards').addEventListener('click', () => openTab('cards'));

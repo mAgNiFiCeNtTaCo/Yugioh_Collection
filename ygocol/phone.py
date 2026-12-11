@@ -675,6 +675,28 @@ def _phone_cards(ctx):
             "more": page * limit < total, "sort": sort, "dir": direction}
 
 
+def _phone_push(ctx):
+    """GET: the key to sign up with and whether this phone is signed up (?endpoint=...).
+    POST {endpoint, keys: {p256dh, auth}}: notifications on. POST {endpoint, off: true}: off."""
+    from . import notify
+    try:
+        if ctx.method == "GET":
+            endpoint = ctx.query.get("endpoint") or ""
+            return {"key": notify.public_key(), "on": bool(endpoint) and notify.phone_known(endpoint)}
+        data = ctx.json if isinstance(ctx.json, dict) else {}
+        endpoint = data.get("endpoint")
+        if data.get("off") is True:
+            notify.drop_phone(endpoint)
+            return {"ok": True, "on": False}
+        keys = data.get("keys") if isinstance(data.get("keys"), dict) else {}
+        notify.add_phone(endpoint, keys.get("p256dh"), keys.get("auth"))
+        return {"ok": True, "on": True}
+    except notify.NotifyError as exc:
+        raise PhoneError(400, str(exc)) from None
+    except (OSError, ValueError):
+        raise PhoneError(500, "The secrets file in the data folder cannot be read or written.") from None
+
+
 PHONE_ROUTES = [
     ("GET", "/api/phone/ping", _phone_ping),
     ("GET", "/api/phone/session", _phone_session),
@@ -682,6 +704,8 @@ PHONE_ROUTES = [
     ("POST", "/api/phone/logout", _phone_logout),
     ("GET", "/api/phone/recent", _phone_recent),
     ("GET", "/api/phone/cards", _phone_cards),
+    ("GET", "/api/phone/push", _phone_push),
+    ("POST", "/api/phone/push", _phone_push),
 ]
 OPEN_ROUTES = {("GET", "/api/phone/ping"), ("GET", "/api/phone/session"), ("POST", "/api/phone/login")}
 
@@ -1165,6 +1189,8 @@ def pc_new_pin(ctx):
     except (OSError, ValueError):
         raise _api_error(500, "The PIN could not be saved: the secrets file in the data folder cannot be "
                               "read or written.") from None
+    from . import notify
+    notify.drop_phones()                 # a new PIN signs every phone out: their notifications stop too
     return {"pin": pin, "note": "Type this on the iPhone. It is shown only once: press New PIN again if "
                                 "you lose it."}
 

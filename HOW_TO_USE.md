@@ -323,7 +323,21 @@ Japanese and other non-English cards have no automatic price source. Type in pri
   **Sold** view and stay there as history. Open a sold card to correct or remove the sale.
 - The **Value** tab shows your total, the change since yesterday, last week and last month, a chart, each
   list's total, the biggest gainers and losers, your most valuable cards and your sales. You can add
-  alerts there, for example "any card up or down 20% in 7 days" or a banlist change.
+  alerts there, for example "any card up or down 10% in 7 days" or a banlist change.
+- **Being told about an alert.** Alerts are checked after each price refresh, while the app is running on
+  the PC. A new one puts a number on the **Value** tab and can also reach you in three places, set up under
+  **Backups and Settings**, **Alert notifications**:
+  - **Pop-up on this PC**: a Windows notification in the corner of the screen. On unless you untick it.
+  - **iPhone**: open the app from its home screen icon (iOS 16.4 or newer), go to the bottom of the
+    **Scan** tab and press **Turn on notifications**, then **Allow**. The message goes through Apple's
+    push service, scrambled so only your phone can read it. Signing out on the phone, or making a new PIN,
+    stops them.
+  - **Discord**: in your Discord server, open a channel's settings, then **Integrations**, **Webhooks**,
+    **New Webhook**, **Copy Webhook URL**, and paste it into the app. Card names and values go to that
+    channel. The address is kept on the PC and never shown again.
+
+  **Send a test** sends one message to every place that is set up and says how each went. Each alert is
+  sent once; alerts you already marked as seen are not sent.
 
 ![The Value tab](docs/img/value.png)
 

@@ -125,7 +125,8 @@ class State:
                          "half_life_days": 14, "backup_dir": "", "backup_keep": 14, "whatnot_sales_enabled": False,
                          "default_list_id": None, "default_language": "EN", "default_condition": "NM",
                          "page_size": 60, "currency_display": "USD", "price_refresh_hours": 24,
-                         "keep_scan_photos": True, "tcg_photos": True}
+                         "keep_scan_photos": True, "tcg_photos": True, "notify_pc": True}
+        self.notify = {"running": True, "pc": True, "phones": 1, "discord": False, "secrets_readable": True, "last": None}
         self.items, self.next_item = {}, 1
         self.changes, self.next_change = [], 1
         pids = sorted(self.printings)
@@ -1006,6 +1007,43 @@ def r_alert_delete(q, body, p):
 @route("GET", "/api/alerts/events")
 def r_events(q, body, p):
     return {"events": S.events, "unseen": sum(1 for e in S.events if not e["seen"])}
+
+
+@route("GET", "/api/notify")
+def r_notify(q, body, p):
+    return dict(S.notify, pc=S.settings["notify_pc"])
+
+
+@route("PUT", "/api/notify/discord")
+def r_notify_discord(q, body, p):
+    if not str((body or {}).get("url", "")).startswith("https://discord.com/api/webhooks/"):
+        raise Refuse(400, "Paste the webhook address Discord gave you.")
+    S.notify["discord"] = True
+    return r_notify(q, body, p)
+
+
+@route("DELETE", "/api/notify/discord")
+def r_notify_discord_off(q, body, p):
+    S.notify["discord"] = False
+    return r_notify(q, body, p)
+
+
+@route("DELETE", "/api/notify/phones")
+def r_notify_phones_off(q, body, p):
+    S.notify["phones"] = 0
+    return r_notify(q, body, p)
+
+
+@route("POST", "/api/notify/test")
+def r_notify_test(q, body, p):
+    results = {}
+    if S.settings["notify_pc"]:
+        results["pc"] = "sent"
+    if S.notify["phones"]:
+        results["phone"] = "sent"
+    if S.notify["discord"]:
+        results["discord"] = "sent"
+    return {"results": results, "status": r_notify(q, body, p)}
 
 
 @route("POST", "/api/alerts/events/seen")

@@ -184,4 +184,9 @@ def check(conn, today=None, now=None, banlist_changes=None) -> int:
         with valuation._Tx(conn):
             conn.executemany("INSERT INTO alert_events (alert_id, item_id, at, text, seen)"
                              " VALUES (?,?,?,?,0)", [(a, i, now, t) for a, i, t in events])
+        try:
+            from . import notify
+            notify.soon()                         # pop-up, phone, Discord: only in the running app
+        except Exception:                         # noqa: BLE001 - telling must never stop the check
+            pass
     return len(events)

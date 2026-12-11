@@ -1,4 +1,5 @@
-// Screen 7: backups, price sources, card data sync, settings, own sales, PriceCharting key, phone set-up.
+// Screen 7: backups, price sources, card data sync, settings, own sales, PriceCharting key, phone set-up,
+// where alerts are sent (PC pop-up, iPhone, Discord).
 import { h, fill, listOf, count, day, own, price } from './dom.js';
 import { get, post, put, del, postRaw, qs, api } from './api.js';
 import { toast, showError, note, problemNote, loadInto, options, field, askConfirm, changed, localTime } from './ui.js';
@@ -378,6 +379,65 @@ function buildKey() {
     h('div', { class: 'joined' }, key, save), remove);
 }
 
+const PLACES = { pc: 'PC pop-up', phone: 'iPhone', discord: 'Discord', setup: 'Set-up' };
+
+function resultWords(results) {
+  const parts = Object.keys(results || {}).map((k) => (PLACES[k] || k) + ': ' + (results[k] === 'sent' ? 'sent' : results[k]));
+  return parts.length ? parts.join(' · ') : 'Nothing is set up yet, so nothing was sent.';
+}
+
+function buildNotify() {
+  el.notify = h('div', { id: 'notify-box' });
+  return h('section', { class: 'panel', id: 'notify-panel' }, h('h3', { text: 'Alert notifications' }),
+    h('p', { class: 'field-hint', text: 'When a price alert fires, the app tells you in the places below. Set the percent on the Value tab, under Alerts. Alerts are checked after each price refresh, while the app is running on this PC.' }),
+    el.notify);
+}
+
+async function loadNotify() {
+  await loadInto(el.notify, get('/api/notify'), (n) => {
+    const pc = h('input', { type: 'checkbox', id: 'notify-pc' });
+    pc.checked = !!n.pc;
+    pc.addEventListener('change', async () => {
+      try { await put('/api/settings', { notify_pc: pc.checked }); toast(pc.checked ? 'Pop-ups on this PC are on.' : 'Pop-ups on this PC are off.'); }
+      catch (err) { pc.checked = !pc.checked; showError(err); }
+    });
+    const hook = h('input', { type: 'password', id: 'notify-discord', autocomplete: 'off', placeholder: 'Paste the webhook address here', 'aria-label': 'Discord webhook address' });
+    const saveHook = h('button', { type: 'button', class: 'btn', id: 'notify-discord-save', text: 'Save', onclick: async () => {
+      const v = hook.value.trim();
+      if (!v) { toast('Paste the webhook address first.', { error: true }); return; }
+      try { await put('/api/notify/discord', { url: v }); hook.value = ''; toast('Discord address saved. It is never shown again.'); loadNotify(); } catch (err) { showError(err); }
+    } });
+    const dropHook = n.discord ? h('button', { type: 'button', class: 'btn btn-small', id: 'notify-discord-remove', text: 'Stop Discord messages', onclick: async () => {
+      try { await del('/api/notify/discord'); toast('Discord messages stopped.'); loadNotify(); } catch (err) { showError(err); }
+    } }) : null;
+    const dropPhones = n.phones ? h('button', { type: 'button', class: 'btn btn-small', id: 'notify-phones-remove', text: 'Stop phone notifications', onclick: async () => {
+      if (!(await askConfirm('Stop phone notifications?', 'Every phone stops getting alerts. You can turn them on again on the phone.', 'Stop them'))) return;
+      try { await del('/api/notify/phones'); toast('Phone notifications stopped.'); loadNotify(); } catch (err) { showError(err); }
+    } }) : null;
+    const test = h('button', { type: 'button', class: 'btn', id: 'notify-test', text: 'Send a test', onclick: async () => {
+      test.disabled = true;
+      try { const r = await post('/api/notify/test', {}); toast('Test: ' + resultWords(r.results)); loadNotify(); } catch (err) { showError(err); } finally { test.disabled = false; }
+    } });
+    const last = n.last ? 'Last alert sent ' + localTime(n.last.at) + ' (' + count(n.last.alerts, 'alert') + '): ' + resultWords(n.last.results) : '';
+    return [
+      h('label', { class: 'tick' }, pc, 'Pop-up on this PC'),
+      h('h4', { text: 'iPhone' }),
+      h('p', { class: 'field-hint', id: 'notify-phones', text: n.phones
+        ? count(n.phones, 'phone') + ' signed up for notifications.'
+        : 'No phone yet. On the iPhone, open the app from its home screen icon, then press Turn on notifications at the bottom of the Scan tab.' }),
+      dropPhones,
+      h('h4', { text: 'Discord' }),
+      h('p', { class: 'field-hint', id: 'notify-discord-state', text: n.discord
+        ? 'Alerts go to your Discord channel. The address is kept on this PC and never shown again.'
+        : 'In Discord, open the channel\'s settings, then Integrations, Webhooks, New Webhook, Copy Webhook URL. Paste it here.' }),
+      h('div', { class: 'joined' }, hook, saveHook), dropHook,
+      h('div', { class: 'toolbar' }, test),
+      last ? h('p', { class: 'field-hint', id: 'notify-last', text: last }) : null,
+      n.running ? null : h('p', { class: 'note', id: 'notify-not-running', text: 'This copy of the app does not send notifications. Only the app opened from its shortcut does.' }),
+    ];
+  }, 'The notification set-up');
+}
+
 async function loadPhone() {
   await loadInto(el.phone, get('/api/phone/status'), (p) => {
     const on = !!(p.on || p.enabled || p.running);
@@ -429,7 +489,7 @@ function build(root) {
         h('h4', { text: 'Price sources' }), el.sources),
       buildBackups()),
     h('div', { class: 'cols2' }, buildSettingsForm(), h('div', null, buildWhatnot(), buildKey(),
-      h('section', { class: 'panel' }, h('h3', { text: 'Phone scanning' }), el.phone))),
+      h('section', { class: 'panel' }, h('h3', { text: 'Phone scanning' }), el.phone), buildNotify())),
     buildHistory(),
     h('footer', { class: 'app-foot' }, h('span', { class: 'gs-mark', 'aria-hidden': 'true' }), el.version,
       h('button', { type: 'button', class: 'linklike', id: 'foot-setup', text: 'Getting Started', onclick: () => openSetup() })));
@@ -444,6 +504,7 @@ export async function show(root) {
   loadBackups();
   loadFolderState();
   loadPhone();
+  loadNotify();
   showHistory();
   await Promise.all([loadSettings(), loadLists()]);
   el.drawSettings();

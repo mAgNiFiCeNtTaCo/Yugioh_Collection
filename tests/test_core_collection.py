@@ -468,7 +468,7 @@ class ListsManualSettings(Base):
         self.assertEqual(set(current), {
             "condition_factors", "half_life_days", "backup_dir", "backup_keep", "whatnot_sales_enabled",
             "default_list_id", "default_language", "default_condition", "page_size", "currency_display",
-            "price_refresh_hours", "keep_scan_photos", "scan_use_ollama", "tcg_photos", "card_art_background"})
+            "price_refresh_hours", "keep_scan_photos", "scan_use_ollama", "tcg_photos", "card_art_background", "notify_pc"})
         changed = settings.update(self.conn, {"half_life_days": 21, "condition_factors": {"LP": 0.8},
                                               "whatnot_sales_enabled": True, "backup_dir": "E:\\Backups"})
         self.assertEqual((changed["half_life_days"], changed["condition_factors"]["LP"],

@@ -358,6 +358,8 @@ class SyncTests(JoinCase):
         self.serve()
         tcgcsv.sync(self.conn, self.client, recheck_after=0)
         day = (date.fromisoformat(db.today()) - timedelta(days=3)).isoformat()
+        if day == STAMP[:10]:                  # the first sync's own rows carry that date: use another day
+            day = (date.fromisoformat(db.today()) - timedelta(days=4)).isoformat()
         rows = [tcg_price(21792, "Unlimited", market=90.0, low=50.0)]
         real = tcgcsv.read_archive
         tcgcsv.read_archive = lambda body, d: rows

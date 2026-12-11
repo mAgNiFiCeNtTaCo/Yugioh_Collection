@@ -5,6 +5,9 @@ import { cardPic, problemNote, note, field, options } from './ui.js';
 import { RARITIES } from './state.js';
 
 const LIMIT = 30;   // printings and cards one search shows
+// What a typed set code looks like (YAC1-JP001, RA05-EN037, YAS2): it goes into the Set code box, not the name.
+const LOOKS_LIKE_CODE = /^[A-Z0-9]{2,6}(-[A-Z]{0,2}[0-9]{0,4})?$/i;
+export function looksLikeSetCode(text) { const t = String(text || '').trim(); return /[0-9]/.test(t) && LOOKS_LIKE_CODE.test(t); }
 
 // Group printings by set code, keeping the order they came in.
 function byCode(printings) {
@@ -100,7 +103,10 @@ export function refSearch(opts) {
             h('span', { class: 'card-pick-name', text: c.name }),
             h('span', { class: 'card-pick-side', text: (c.kind || '') + (c.printings_count != null ? ' · ' + c.printings_count + ' printings' : '') })))));
       }
-      if (!out.length) out.push(note('Nothing found for "' + q + '". Check the spelling, or use the temporary entry below.', 'wait'));
+      if (!out.length) {
+        out.push(note('Nothing found for "' + q + '". Check the spelling, or make a temporary entry. The card list only has English printings, so Japanese (JP) and other Asian set codes always need one.', 'wait'),
+          h('button', { type: 'button', class: 'btn btn-small', id: 'search-make-manual', text: 'Make a temporary entry for ' + q, onclick: () => openManual(true) }));
+      }
       fill(results, out);
     } catch (err) {
       if (mine === seq) fill(results, problemNote(err, 'Card search'));
@@ -118,20 +124,27 @@ export function refSearch(opts) {
 
   const manualLink = h('button', { type: 'button', class: 'linklike', text: 'Card not in the list yet? Make a temporary entry' });
   const manualBox = h('div', { class: 'manual-box', hidden: true });
-  manualLink.addEventListener('click', () => {
-    manualBox.hidden = !manualBox.hidden;
-    if (!manualBox.hidden && !manualBox.firstChild) manualBox.append(manualEntry(input.value.trim(), opts.onManual));
-    if (!manualBox.hidden) manualBox.querySelector('input').focus();
-  });
+  function openManual(show) {
+    manualBox.hidden = show ? false : !manualBox.hidden;
+    if (manualBox.hidden) return;
+    if (show) fill(manualBox);                     // from Nothing found: start from what was just searched
+    if (!manualBox.firstChild) manualBox.append(manualEntry(input.value.trim(), opts.onManual));
+    const empty = Array.from(manualBox.querySelectorAll('input')).find((i) => !i.value);
+    (empty || manualBox.querySelector('input')).focus();
+    manualBox.scrollIntoView({ block: 'nearest' });
+  }
+  manualLink.addEventListener('click', () => openManual(false));
 
   const el = h('div', { class: 'ref-search' }, input, results, h('div', { class: 'manual-wrap' }, manualLink, manualBox));
   return { el, input, focus: () => input.focus(), reset() { input.value = ''; seq++; fill(results); } };
 }
 
 // The temporary manual entry for a card or set the data does not have yet.
-export function manualEntry(startName, onCreated) {
-  const name = h('input', { type: 'text', name: 'manual_name', maxlength: '200', value: startName || '' });
-  const code = h('input', { type: 'text', name: 'manual_code', maxlength: '24', placeholder: 'ABCD-EN001', spellcheck: 'false' });
+export function manualEntry(start, onCreated) {
+  const isCode = looksLikeSetCode(start);
+  const name = h('input', { type: 'text', name: 'manual_name', maxlength: '200', value: isCode ? '' : (start || '') });
+  const code = h('input', { type: 'text', name: 'manual_code', maxlength: '24', placeholder: 'ABCD-EN001', spellcheck: 'false',
+    value: isCode ? String(start).trim().toUpperCase() : '' });
   const setName = h('input', { type: 'text', name: 'manual_set', maxlength: '200' });
   const rarity = options(h('select', { name: 'manual_rarity' }), [['', 'Not sure yet']].concat(RARITIES.map((r) => [r, r])), '');
   const error = h('p', { class: 'form-error', role: 'alert', hidden: true });

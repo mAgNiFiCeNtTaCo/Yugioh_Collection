@@ -174,7 +174,7 @@ async function loadEvents() {
     if (!rows.length) return note('No alerts have fired.', 'wait');
     const unseen = rows.some((e) => !e.seen);
     return [
-      unseen ? h('button', { type: 'button', class: 'btn btn-small', text: 'Mark all as seen', onclick: async () => { try { await post('/api/alerts/events/seen', {}); loadEvents(); } catch (err) { showError(err); } } }) : null,
+      unseen ? h('button', { type: 'button', class: 'btn btn-small', text: 'Mark all as seen', onclick: async () => { try { await post('/api/alerts/events/seen', {}); loadEvents(); document.dispatchEvent(new Event('ygocol-alerts-seen')); } catch (err) { showError(err); } } }) : null,
       h('ul', { class: 'plain-list' }, rows.map((e) => h('li', { class: e.seen ? 'muted' : 'event-new' },
         h('span', { class: 'when', text: day(e.at) }), ' ',
         e.item_id != null ? h('button', { type: 'button', class: 'linklike', text: e.text, onclick: () => openCard(e.item_id) }) : e.text))),

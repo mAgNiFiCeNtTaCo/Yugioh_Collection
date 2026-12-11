@@ -337,6 +337,14 @@ class PageTest(unittest.TestCase):
         self.set_value("[name=manual_code]", "NEW1-EN001", "input")
         self.click(".manual-form [type=submit]")
         browser.wait("document.querySelector('#confirm-title') && document.querySelector('#confirm-title').textContent === 'Card From A New Set'")
+        # a Japanese code the list does not have: Nothing found offers the entry, with the code in Set code
+        browser.js("document.querySelector('#tab-add .search-input').value = ''; document.querySelector('#tab-add .search-input').focus()")
+        browser.type("YAC1-JP001")
+        browser.wait("!!document.querySelector('#search-make-manual')", what="the temporary entry offer")
+        self.assertIn("only has English printings", self.text("#tab-add .ref-search"))
+        self.click("#search-make-manual")
+        browser.wait("document.querySelector('[name=manual_code]') && document.querySelector('[name=manual_code]').value === 'YAC1-JP001'", what="the code in Set code")
+        self.assertEqual(browser.js("document.querySelector('[name=manual_name]').value"), "")
         self.click("#confirm [type=submit]")
         self.toast("Added Card From A New Set")
 
@@ -586,6 +594,18 @@ class PageTest(unittest.TestCase):
         self.toast("Key saved")
         self.assertEqual(browser.js("document.querySelector('#pc-key').value"), "")     # never shown back
         self.assertNotIn("secret-key-123", browser.js("document.body.textContent"))
+        # where alerts are sent: the Discord address is never shown back, a test says what happened where
+        browser.wait("document.querySelector('#notify-discord')", what="the notification panel")
+        self.assertIn("1 phone signed up", self.text("#notify-box"))
+        self.set_value("#notify-discord", "https://discord.com/api/webhooks/123456789/abcdefghijklmnopqrstuvwxyz", "input")
+        self.click("#notify-discord-save")
+        self.toast("Discord address saved")
+        browser.wait("document.querySelector('#notify-discord-remove')", what="the stop button")
+        self.assertNotIn("abcdefghijklmnopqrstuvwxyz", browser.js("document.body.textContent"))
+        self.click("#notify-test")
+        self.toast("PC pop-up: sent")
+        self.assertIn("Discord: sent", browser.js("document.querySelector('#toasts').textContent"))
+        self.assertEqual(browser.js("document.querySelector('#value-badge').textContent"), "1")   # one unseen alert
         self.set_value("#settings-form [name=factor_LP]", "80", "input")
         self.click("#settings-form [type=submit]")
         self.toast("Settings saved")

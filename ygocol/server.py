@@ -641,6 +641,14 @@ def start_printing_photos() -> None:
         log("the printing photos did not start:\n%s" % traceback.format_exc(limit=6))
 
 
+def start_notifications() -> None:
+    """Let new alerts reach the owner (pop-up, phone, Discord): the real app only."""
+    try:
+        importlib.import_module("ygocol.notify").start()
+    except Exception:                                                   # noqa: BLE001
+        log("alert notifications did not start:\n%s" % traceback.format_exc(limit=6))
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Yu-Gi-Oh! Collection server (this PC only).")
     parser.add_argument("--port", type=int, default=paths.PC_PORT)
@@ -656,6 +664,7 @@ def main(argv=None) -> int:
         if not args.no_phone:
             start_phone(server)
         start_auto_backup()
+        start_notifications()
         start_scheduler()
         start_printing_photos()
     log("%s listening on http://127.0.0.1:%d/ (data: %s; routes from: %s; skipped: %s)" % (

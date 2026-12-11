@@ -375,7 +375,55 @@ def post_events_seen(ctx):
     return {"marked": marked}
 
 
+# ---- where alerts are sent (ygocol/notify.py). The Discord address and phone sign-ups are never sent back.
+def _secrets_trouble():
+    _refuse(500, "The secrets file in the data folder cannot be read or written.")
+
+
+def get_notify(ctx):
+    from . import notify
+    return notify.status(ctx.conn)
+
+
+def put_notify_discord(ctx):
+    from . import notify
+    body = ctx.json if isinstance(ctx.json, dict) else {}
+    try:
+        notify.set_discord(body.get("url"))
+    except notify.NotifyError as exc:
+        _refuse(400, str(exc))
+    except (OSError, ValueError):
+        _secrets_trouble()
+    return notify.status(ctx.conn)
+
+
+def delete_notify_discord(ctx):
+    from . import notify
+    try:
+        notify.drop_discord()
+    except (OSError, ValueError):
+        _secrets_trouble()
+    return notify.status(ctx.conn)
+
+
+def delete_notify_phones(ctx):
+    from . import notify
+    notify.drop_phones()
+    return notify.status(ctx.conn)
+
+
+def post_notify_test(ctx):
+    from . import notify
+    results = notify.send_test(ctx.conn)
+    return {"results": results, "status": notify.status(ctx.conn)}
+
+
 ROUTES = [
+    ("GET", "/api/notify", get_notify),
+    ("PUT", "/api/notify/discord", put_notify_discord),
+    ("DELETE", "/api/notify/discord", delete_notify_discord),
+    ("DELETE", "/api/notify/phones", delete_notify_phones),
+    ("POST", "/api/notify/test", post_notify_test),
     ("GET", "/api/prices/item/{item_id}", get_item_estimate),
     ("GET", "/api/prices/history", get_price_history),
     ("POST", "/api/prices/manual", post_manual_price),

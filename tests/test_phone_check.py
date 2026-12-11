@@ -248,7 +248,7 @@ class PhotoCheckTests(unittest.TestCase):
         lines = e.js("[...document.querySelectorAll('#guide-body li')].map((li) => li.textContent)")
         self.assertEqual(lines, ["Hold the phone 20 to 25 cm away, so the card fills about half the picture.",
                                  "Lay the card flat on a plain dark surface.", "Light from the side, flash off.",
-                                 "One card per photo is best."])
+                                 "One or two cards per photo, filling the picture. A valuable card: zoom to 2x."])
         box = e.js("(() => { const r = document.querySelector('.guide-pic').getBoundingClientRect();"
                    " const c = document.querySelector('.g-card').getBoundingClientRect();"
                    " return [r.width, r.bottom, c.width / r.width, window.innerHeight]; })()")

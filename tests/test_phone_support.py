@@ -49,6 +49,8 @@ class FakeApp:
         self.uploads = []            # {"client_id", "batch", "size", "sha"}
         self.scans = {}              # scan_id -> scan dict
         self.confirms = []
+        self.code_photos = []         # close-ups of a set code: {scan_id, card, card_id, size}
+        self.two_sets = False         # the made-up card in two sets (TEST-EN001 and DEMO-EN050)
         self.discards = []
         self.pc_only_calls = []
         self.delay = 0.0
@@ -61,6 +63,7 @@ class FakeApp:
             ("GET", "/api/scan/{scan_id}", self.scan_get),
             ("POST", "/api/scan/{scan_id}/confirm", self.scan_confirm),
             ("POST", "/api/scan/{scan_id}/discard", self.scan_discard),
+            ("POST", "/api/scan/{scan_id}/code-photo", self.scan_code_photo),
             ("GET", "/api/ref/search", self.ref_search),
             ("GET", "/api/ref/card/{card_id}", self.ref_card),
             ("GET", "/api/ref/by-code", self.ref_by_code),
@@ -113,6 +116,18 @@ class FakeApp:
             self.discards.append(int(ctx.params["scan_id"]))
         return {"ok": True}
 
+    def scan_code_photo(self, ctx):
+        """Reads every close-up as DEMO-EN050 and notes it on the card, as the app does."""
+        with self.lock:
+            scan = self.scans[int(ctx.params["scan_id"])]
+            index = int(ctx.query["card"])
+            self.code_photos.append({"scan_id": scan["scan_id"], "card": index, "card_id": int(ctx.query["card_id"]),
+                                     "size": len(ctx.body)})
+            scan["result"]["cards"][index]["set_code"] = {"text": "DEMO-EN050", "raw": "DEM0-EN05O", "confident": True,
+                                                          "from": "close-up"}
+            return {"found": True, "set_code": "DEMO-EN050", "confident": True, "scan": scan,
+                    "message": "Read DEMO-EN050 from the close-up."}
+
     def add_ready_scan(self, photo: str) -> int:
         """One read photo waiting for review: a made-up card with two rarities under one set code."""
         with self.lock:
@@ -150,10 +165,15 @@ class FakeApp:
         return {"cards": [{"card_id": 1001, "name": "Test Dragon", "kind": "Monster", "frame": "effect",
                            "image_id": 1001, "printings_count": 2}], "printings": self.PRINTINGS}
 
+    DEMO = {"printing_id": 3, "card_id": 1001, "name": "Test Dragon", "set_code": "DEMO-EN050", "set_name": "Demo Set",
+            "rarity": "Ultra Rare", "region": "EN", "source": "manual", "editions": ["1st Edition", "Unlimited"],
+            "tcg_product_id": None, "tcg_date": "2026-05-01", "image_id": 1001}
+
     def ref_card(self, ctx):
-        return {"card": {"card_id": int(ctx.params["card_id"]), "name": "Test Dragon"}, "artworks": [1001],
-                "sets": [{"set_code": "TEST-EN001", "set_name": "Test Set", "tcg_date": "2026-01-01",
-                          "printings": self.PRINTINGS}]}
+        sets = [{"set_code": "TEST-EN001", "set_name": "Test Set", "tcg_date": "2026-01-01", "printings": self.PRINTINGS}]
+        if self.two_sets:
+            sets.append({"set_code": "DEMO-EN050", "set_name": "Demo Set", "tcg_date": "2026-05-01", "printings": [self.DEMO]})
+        return {"card": {"card_id": int(ctx.params["card_id"]), "name": "Test Dragon"}, "artworks": [1001], "sets": sets}
 
     def ref_by_code(self, ctx):
         return {"printings": self.PRINTINGS}

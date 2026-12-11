@@ -1,7 +1,7 @@
 // The Review tab: one scanned card at a time. Pick the right card, confirm rarity, edition, condition,
 // quantity and list, then Confirm and next. The screen is redrawn only when the owner does something:
 // background checks never move what is under the finger.
-import { get, post, h, remember } from './phone-api.js';
+import { api, get, post, h, remember } from './phone-api.js';
 import { lookupLinks } from './phone-lookup.js';
 
 const EDITIONS = ['1st Edition', 'Unlimited', 'Limited'];
@@ -479,6 +479,53 @@ export function createReview(root, cb) {
     return h('div', {}, h('h3', {}, 'Search by name or set code'), box, out);
   }
 
+  // A card printed in several sets whose code was not read: a close-up photo of the code, read on the PC
+  // against this card's codes only. The close-up is not kept.
+  function closeUpBlock(e) {
+    const read = e.card && e.card.set_code;
+    if (!e.card || e.index === null || !form.sets || form.sets.length < 2) return [];
+    if (read && read.text && read.confident && read.text === form.setCode) return [];
+    const input = h('input', { type: 'file', id: 'closeup-file', accept: 'image/*', capture: 'environment', class: 'file',
+      'aria-label': 'Close-up of the set code', onchange: () => sendCloseUp(e, input) });
+    const btn = h('button', { type: 'button', class: 'btn small', id: 'closeup', disabled: !!form.closeUpBusy,
+      onclick: () => input.click() }, form.closeUpBusy ? 'Reading the close-up...' : 'Close-up of the set code');
+    return [h('div', { class: 'closeup' }, btn, input,
+      h('p', { class: 'hint' }, 'Hold the phone about 10 cm from the code (bottom right of the picture), flat, '
+        + 'no reflection on it. The PC reads it and picks the set code.'))];
+  }
+
+  async function sendCloseUp(e, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const mine = form;
+    form.closeUpBusy = true;
+    draw();
+    let answer = null;
+    try {
+      answer = await api('POST', `/api/scan/${encodeURIComponent(e.scan.scan_id)}/code-photo?card=${e.index}&card_id=${encodeURIComponent(form.cardId)}`,
+        { body: file, headers: { 'Content-Type': file.type || 'image/jpeg' }, timeout: 90000 });
+    } catch (err) {
+      if (form === mine) form.closeUpBusy = false;
+      cb.toast(err.status === 0 ? 'The PC is not reachable. Try the close-up again.' : err.message, true);
+      if (form === mine) draw();
+      return;
+    }
+    if (form !== mine) return;
+    form.closeUpBusy = false;
+    if (answer && answer.found) {
+      const fresh = answer.scan && answer.scan.result && answer.scan.result.cards && answer.scan.result.cards[e.index];
+      if (fresh) { e.card = fresh; e.scan = answer.scan; }
+      if (form.sets.some((s) => s.set_code === answer.set_code)) {
+        pickSet(answer.set_code, null);
+        afterPrinting();
+      }
+      cb.toast(answer.message || ('Read ' + answer.set_code));
+    } else {
+      cb.toast((answer && answer.message) || 'The set code could not be read in the close-up.', true);
+    }
+    draw();
+  }
+
   function detailBlocks(e) {
     const out = [];
     if (!form.cardId) return out;
@@ -498,6 +545,7 @@ export function createReview(root, cb) {
     form.sets.map((s) => h('option', { value: s.set_code, selected: s.set_code === form.setCode },
       `${s.set_code} · ${s.set_name || ''}`)));
     out.push(sel);
+    out.push(...closeUpBlock(e));
     const set = currentSet();
     if (!set) return out;
 

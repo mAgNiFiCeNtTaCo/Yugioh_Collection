@@ -87,6 +87,7 @@ ALLOW = [
     ("GET", "/api/scan/{scan_id}"),
     ("POST", "/api/scan/{scan_id}/confirm"),
     ("POST", "/api/scan/{scan_id}/discard"),
+    ("POST", "/api/scan/{scan_id}/code-photo"),   # a close-up of the set code, read against one card
     ("GET", "/api/ref/search"),
     ("GET", "/api/ref/card/{card_id}"),
     ("GET", "/api/ref/by-code"),

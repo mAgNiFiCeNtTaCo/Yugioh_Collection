@@ -153,6 +153,13 @@ async function loadPrintings(entry, cand) {
     if (mine !== seq) return;
     const sets = listOf(data, 'sets');
     if (!sets.length) { fill(el.formBox, note('No printings are listed for ' + cand.name + ' yet. Use the search below to make a temporary entry.', 'wait')); return; }
+    if (sets.length === 1 && !code) {
+      // printed with one set code only: nothing to read, only the rarity to choose
+      showForm(entry, listOf(sets[0], 'printings'), null);
+      el.formBox.prepend(h('p', { class: 'note note-ok', id: 'review-only-code',
+        text: cand.name + ' was printed with one set code only: ' + sets[0].set_code + '.' }));
+      return;
+    }
     const pick = options(h('select', { id: 'review-code', 'aria-label': 'Set code printed on the card' }),
       [['', 'Choose the set code printed on the card']].concat(sets.map((st, i) => [String(i), st.set_code + ' · ' + (st.set_name || '')])), '');
     const inner = h('div');

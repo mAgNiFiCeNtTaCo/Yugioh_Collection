@@ -168,6 +168,28 @@ class PageTests(unittest.TestCase):
                                         "condition": "NM", "quantity": 2})
         self.assertIn("Added: 2 x Test Dragon", e.js("document.getElementById('toast').textContent"))
 
+    def test_close_up_of_the_set_code_picks_it(self):
+        e = self.edge
+        (paths.photos_dir() / "scan_test2.png").write_bytes(png(8, 12))
+        self.fake.two_sets = True
+        scan_id = self.fake.add_ready_scan("scan_test2.png")
+        self.fake.scans[scan_id]["result"]["cards"][0]["set_code"] = {"text": None, "raw": None, "confident": False}
+        self.sign_in()
+        e.wait("!document.getElementById('badge').hidden", what="the Review badge")
+        e.js("document.getElementById('tab-review').click(); 1")
+        e.wait("!!document.getElementById('closeup')", what="the close-up button of a card in two sets")
+        self.assertIn("could not be read", e.js("document.getElementById('review').innerText"))
+        e.js(ADD_PHOTO % (300, 200, '#556', 9, 'closeup-file'))
+        e.wait("document.querySelector('#review select.field').value === 'DEMO-EN050'", what="the set code from the close-up")
+        e.wait("document.getElementById('toast').textContent.includes('Read DEMO-EN050')", what="the toast")
+        self.assertEqual(len(self.fake.code_photos), 1)
+        sent = self.fake.code_photos[0]
+        self.assertEqual((sent["scan_id"], sent["card"], sent["card_id"]), (scan_id, 0, 1001))
+        self.assertGreater(sent["size"], 0)
+        # one rarity under that code: picked; the code now counts as read, so no close-up button
+        self.assertEqual(e.js("document.querySelectorAll('.opts.tall .pick.on').length"), 1)
+        self.assertFalse(e.js("!!document.getElementById('closeup')"))
+
     # ---------------------------------------------------------------- brief H1: catching up with the PC page
     def add_items(self):
         """Two owned cards in the temp database: one in list 1, one in list 2 (the fake lists name them)."""

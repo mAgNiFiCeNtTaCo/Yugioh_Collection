@@ -373,6 +373,23 @@ class PageTest(unittest.TestCase):
         self.assertIn("not sure", self.text("#review-sure"))
         self.assertTrue(browser.js("document.querySelector('.review-manual').open"))   # manual search right there
         self.assertEqual(self.count(".review-manual .search-input"), 1)
+        # no code read: a card printed with one set code only gets it filled in, else the owner chooses it
+        name = browser.js("document.querySelectorAll('.cand .cand-name')[1].textContent")
+        card_id = next(c["card_id"] for c in fake_api.S.cards.values() if c["name"] == name)
+        mine = {k: p for k, p in fake_api.S.printings.items() if p["card_id"] == card_id}
+        first_code = sorted({p["set_code"] for p in mine.values()})[0]
+        hidden = {k: fake_api.S.printings.pop(k) for k, p in mine.items() if p["set_code"] != first_code}
+        try:                                                          # for a moment the card has one set code only
+            browser.js("document.querySelectorAll('.cand')[1].click()")
+            browser.wait("!!document.querySelector('#review-only-code')", what="the only set code filled in")
+            self.assertIn("one set code only: " + first_code, self.text("#review-only-code"))
+            self.assertGreater(self.count("#review-form .rar-opt"), 0)
+            self.assertEqual(self.count("#review-code"), 0)
+        finally:
+            fake_api.S.printings.update(hidden)
+        browser.js("document.querySelectorAll('.cand')[2].click()")  # a card in two sets: the owner chooses
+        browser.wait("!!document.querySelector('#review-code')", what="the set code chooser")
+        self.assertEqual(self.count("#review-only-code"), 0)
         browser.key("ArrowLeft")
         browser.wait("document.querySelector('#review-pos').textContent === 'Card 1 of 4'")
         browser.wait("document.querySelectorAll('#review-form .rar-opt').length === 7")

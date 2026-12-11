@@ -391,3 +391,4 @@ a.btn { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .btn:active { transform: none; }
 }
+.closeup { margin: 8px 0 4px; }

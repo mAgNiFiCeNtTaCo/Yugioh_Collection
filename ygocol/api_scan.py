@@ -277,6 +277,57 @@ def confirm_scan(ctx):
     return item
 
 
+def post_code_photo(ctx):
+    """POST /api/scan/{scan_id}/code-photo?card=<index>&card_id=<id>, body: a close-up photo of the set code.
+    Reads the code against the set codes of card_id (the card the owner is reviewing) and, when one fits,
+    notes it on that card of the scan, so both Review pages show it. The close-up itself is not kept.
+    Answers {"found": bool, "set_code", "confident", "message", "scan"}."""
+    row = _scan_row(ctx)
+    if row["status"] != "ready":
+        raise _error(409, "This photo is no longer waiting in Review.")
+    result = json.loads(row["result_json"] or "{}")
+    cards = result.get("cards") or []
+    raw_index, raw_card = str(ctx.query.get("card", "")), str(ctx.query.get("card_id", ""))
+    if not (raw_index.isascii() and raw_index.isdigit() and int(raw_index) < len(cards)):
+        raise _error(400, "That card is not in this photo.")
+    if not (raw_card.isascii() and raw_card.isdigit() and len(raw_card) <= 12):
+        raise _error(400, "Say which card this is first.")
+    index, card_id = int(raw_index), int(raw_card)
+    if cards[index].get("item_id") is not None:
+        raise _error(409, "This card was already added from this photo.")
+    codes = [r[0] for r in ctx.conn.execute(
+        "SELECT DISTINCT set_code FROM printings WHERE card_id = ? AND set_code IS NOT NULL", (card_id,))]
+    if not codes:
+        raise _error(404, "No set codes are listed for that card.")
+    ok, why = scanner.available()
+    if not ok:
+        raise _error(503, why)
+    try:
+        from .scan import closeup, intake
+        img = intake.load(ctx.body or b"")
+    except ImportError:
+        raise _error(503, "The scanner is switched off: this PC cannot read photos.") from None
+    except intake.IntakeError as exc:
+        raise _error(exc.status, exc.message) from None
+    got = closeup.read_code(img, codes)
+    if not got["code"]:
+        return {"found": False, "set_code": None, "confident": False, "scan": _view(row),
+                "message": "The set code could not be read in the close-up. Try again closer, with no reflection "
+                           "on the code, or choose it from the list."}
+    card = cards[index]
+    card["set_code"] = {"text": got["code"], "raw": got["raw"], "confident": bool(got["confident"]), "from": "close-up"}
+    card["printing_ids"] = [r[0] for r in ctx.conn.execute(
+        "SELECT printing_id FROM printings WHERE card_id = ? AND set_code = ? ORDER BY printing_id", (card_id, got["code"]))]
+    now = db.now_iso()
+    with db.tx(ctx.conn):
+        ctx.conn.execute("UPDATE scans SET result_json = ?, updated_at = ? WHERE scan_id = ? AND status = 'ready'",
+                         (json.dumps(result, ensure_ascii=False, separators=(",", ":")), now, row["scan_id"]))
+    fresh = ctx.conn.execute(f"SELECT {_COLUMNS} FROM scans WHERE scan_id = ?", (row["scan_id"],)).fetchone()
+    note = "" if got["confident"] else " Not sure: check it against the card."
+    return {"found": True, "set_code": got["code"], "confident": bool(got["confident"]), "scan": _view(fresh),
+            "message": "Read " + got["code"] + " from the close-up." + note}
+
+
 def discard_scan(ctx):
     row = _scan_row(ctx)
     if row["status"] == "discarded":
@@ -310,4 +361,5 @@ ROUTES = [
     ("GET", "/api/scan/{scan_id}", get_scan),
     ("POST", "/api/scan/{scan_id}/confirm", confirm_scan),
     ("POST", "/api/scan/{scan_id}/discard", discard_scan),
+    ("POST", "/api/scan/{scan_id}/code-photo", post_code_photo),
 ]

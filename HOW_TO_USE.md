@@ -93,7 +93,9 @@ The phone's Scan screen shows these four tips with a small drawing. Tap **Hide**
 - Lay the card flat on a plain dark surface.
 - Light from the side, flash off. A reflection over the set code is the most common problem. The set code
   is the small code under the right side of the picture, like `LOB-EN001`.
-- One card per photo is best. Several cards in one photo work too.
+- One or two cards per photo, and let them fill the picture: empty table around them only makes the set code
+  smaller. For a valuable card printed in several sets, tap **2x** in the camera so the card fills the screen;
+  that doubles the size of the code.
 
 Sleeves and toploaders are fine if there is no reflection. Take a card out of a scratched toploader.
 
@@ -104,6 +106,13 @@ dark or washed out, the phone shows it with one sentence and two buttons: **Reta
 
 After the PC has read a photo, it may add its own tip, for example "Taken very close: hold the phone
 further back so the card fills about half the picture."
+
+**Close-up of the set code.** The set code is small, and on a shiny card the reader often misses it. For a
+card printed with only one set code that does not matter: Review fills the code in. For a card printed in
+several sets, the phone's Review shows **Close-up of the set code** when the code was not read. Take a photo
+of just the code, about 10 cm away, flat, with no reflection on it. The PC reads it against that card's own
+codes only and picks the right one; a code it is not sure of says "not sure: check it". The close-up is not
+kept.
 
 For the sharpest photos, take them in the iPhone's Camera app and send them with **Choose from your
 photos**. Use the 2x lens from 30 to 40 cm, press and hold on the card to lock the focus, and wipe the

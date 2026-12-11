@@ -99,6 +99,7 @@ textarea { width: 100%; resize: vertical; }
 .badge-fake { background: #4a1a1f; border-color: #a04050; color: #ffc9c9; }
 .badge-manual { background: #3a2c10; border-color: var(--gold2); color: #ffe6ad; }
 .badge-stale { background: #3a2c10; border-color: var(--gold2); color: var(--warn); }
+.badge-projected { background: #142a3a; border-color: #4a7fa8; color: #9fd0f0; }
 .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); }
 .dot-high { background: var(--pos); }
 .dot-medium { background: var(--warn); }

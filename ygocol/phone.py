@@ -603,6 +603,8 @@ def _price_source(detail_json) -> str | None:
         rows = [s for s in detail.get("sources") or [] if isinstance(s, dict) and s.get("used")]
     except (ValueError, AttributeError, TypeError):
         return None
+    if isinstance(detail, dict) and detail.get("projected"):
+        return "Projected from similar sales"
     words = []
     for s in rows:
         src = str(s.get("source") or "")

@@ -13,7 +13,7 @@ import json
 from datetime import date, timedelta
 from fractions import Fraction
 
-from . import db, money, tcgcsv
+from . import db, money, projection, tcgcsv
 from . import estimate as est
 
 COST_SQL = money.COST_SQL
@@ -267,9 +267,10 @@ def gather(conn, item, today=None, config=None, choices=None, facts=None):
     return observations
 
 
-def estimate_item(conn, item, today=None, config=None, choices=None, facts=None) -> dict:
+def estimate_item(conn, item, today=None, config=None, choices=None, facts=None, memo=None) -> dict:
     """The full Estimate for one items row (or an item id), worked out now. facts: printing_facts() for
-    the item's printing when the caller already has it."""
+    the item's printing when the caller already has it. memo: a dict shared over many items, so similar
+    sales for projections are looked up once."""
     if not hasattr(item, "keys"):
         item = conn.execute("SELECT * FROM items WHERE item_id = ?", (item,)).fetchone()
         if item is None:
@@ -304,8 +305,49 @@ def estimate_item(conn, item, today=None, config=None, choices=None, facts=None)
                               near_mint_cents=None)
         result.update(value_cents=None, low_cents=None, high_cents=None, confidence=None,
                       basis=est.NO_DATA, stale=False, price_on=None, asking=None, assumptions=[FAKE_NOTE])
+    elif result["value_cents"] is None:
+        _project(conn, item, result, chosen, mine, today, config, memo)
     result["item_id"] = item["item_id"]
     return result
+
+
+def _project(conn, item, result, chosen, facts, today, config, memo):
+    """No value of its own: a projected sale price from similar sales (projection.py), when there is one.
+    Not for temporary entries or a card in another language than its printing. A graded card gets the
+    ungraded projection as a floor (the owner's choice, 2026-12-10): no condition factor, no cap at an
+    ungraded listing, and a graded price the owner types in replaces it."""
+    if item["printing_id"] is None or (facts and item["language"] != facts["language"]):
+        return
+    graded = bool(item["is_graded"])
+    factors = dict(est.DEFAULTS["condition_factors"], **((config or {}).get("condition_factors") or {}))
+    ask = None
+    if chosen["product_id"] is not None and not graded:
+        for row in latest_tcg_rows(conn, chosen["product_id"], today):
+            if row["low_cents"] and (_tcg_edition(row["edition"]) == item["edition"] or ask is None):
+                ask = row["low_cents"]
+    p = projection.project(conn, item["printing_id"], item["edition"], today,
+                           condition_factor=1.0 if graded else factors.get(item["condition"] or "NM", 1.0),
+                           ask_cents=ask, memo=memo)
+    if p is None:
+        return
+    result.update(value_cents=p["cents"], low_cents=p["low_cents"], high_cents=p["high_cents"], confidence="low",
+                  basis=projection.basis(p), stale=False, price_on=p["on"], projected=p)
+    result["assumptions"] = [a for a in result["assumptions"]
+                             if not a.startswith(("An asking price is what", "No price for "))]
+    if graded:
+        slab = " ".join(x for x in (item["grader"], item["grade"]) if x) or "graded card"
+        p["graded_floor"] = slab
+        result["basis"] += "; ungraded, as a floor for the " + slab
+        result["assumptions"].append(
+            "No price for %s was found, so this is the projection for an UNGRADED copy, used as a floor: a %s "
+            "is likely worth more. Type a %s price on this card and it replaces the projection." % (slab, slab, slab))
+    result["assumptions"].append(
+        "No sale of this exact card is known, so the price is projected from similar sales: other %s cards "
+        "sold for about %sx the same card's %s (%d sales). It counts in the collection value and is shown "
+        "apart as projected. A price you type in replaces it." % (p["rarity"], projection.times(p["ratio"]),
+                                                                    p["from_rarity"], p["pair_count"]))
+    if p["capped"]:
+        result["assumptions"].append("Lowered to this card's cheapest TCGplayer listing: nobody pays more than that.")
 
 
 def price_history(conn, item_id, days=365, today=None):
@@ -370,12 +412,13 @@ def _revalue_rows(conn, rows, today, config=None) -> int:
         part = rows[start:start + 500]
         choices = tcgcsv.product_choices(conn, [item["printing_id"] for item in part])
         facts = printing_facts(conn, [item["printing_id"] for item in part])
+        memo = {}
         with _Tx(conn):
             for item in part:
                 if item["status"] != "owned":             # an estimate says nothing about a card that left
                     conn.execute("DELETE FROM item_current WHERE item_id = ?", (item["item_id"],))
                     continue
-                result = estimate_item(conn, item, today, config, choices, facts)
+                result = estimate_item(conn, item, today, config, choices, facts, memo)
                 conn.execute(
                     "INSERT INTO item_current (item_id, est_cents, low_cents, high_cents, confidence, basis,"
                     " detail_json, as_of) VALUES (?,?,?,?,?,?,?,?)"
@@ -514,6 +557,7 @@ def summary(conn, list_id=None, today=None) -> dict:
             "gain_cost_cents": t["gain_cost_cents"], "cost_unknown_cards": t["cost_unknown_cards"],
             "cards": t["cards"], "priced": t["priced"], "unpriced": t["unpriced"],
             "asking_only_cards": t["asking_only_cards"], "stale_cards": t["stale_cards"],
+            "projected_cards": t["projected_cards"], "projected_cents": t["projected_cents"],
             "price_on": t["price_on"], "oldest_price_on": t["oldest_price_on"],
             "as_of": t["as_of"], "change": change, "lists": lists, "list_id": list_id,
             "listed": money.listed_totals(conn, " AND i.list_id = ?" if list_id is not None else "",

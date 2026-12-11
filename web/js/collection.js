@@ -34,8 +34,12 @@ function confidenceDot(it) {
   return h('span', { class: 'dot dot-' + c, title: words, role: 'img', 'aria-label': words });
 }
 
-// "old price, 2026-10-01": shown wherever a value rests on old data
+// "old price, 2026-10-01": shown wherever a value rests on old data; "projected" where it rests on similar sales
 function oldMark(it) {
+  if (it.projected && it.est_cents != null) {
+    return h('span', { class: 'badge badge-projected', text: 'projected',
+      title: 'No sale of this exact card is known. The price is projected from sales of similar cards. Open the card to see which.' });
+  }
   if (!it.stale || it.est_cents == null) return null;
   return h('span', { class: 'badge badge-stale', text: 'old price' + (it.price_on ? ', ' + day(it.price_on) : ''),
     title: 'The newest price for this card is old, so this value may be out of date.' });
@@ -81,7 +85,7 @@ function valueLines(it) {
   if (it.est_cents == null && it.asking_cents != null) {
     return [h('span', { class: 'v-each muted', text: 'no sold-based price' }), h('span', { class: 'v-total muted', text: askingWords(it) })];
   }
-  if (it.stale && it.est_cents != null) {
+  if ((it.stale || it.projected) && it.est_cents != null) {
     return [h('span', { class: 'v-each', text: price(it.est_cents) + ' each' }), h('span', { class: 'v-total', text: 'Total ' + price(it.total_value_cents) }), oldMark(it)];
   }
   return [h('span', { class: 'v-each' + (it.est_cents == null ? ' muted' : ''), text: price(it.est_cents) + (it.est_cents == null ? '' : ' each') }),
@@ -276,7 +280,9 @@ function drawTotals(data) {
     cell('No price data', count((Number(t.unpriced) || 0) - (Number(t.asking_only_cards) || 0), 'card'), (t.unpriced - (t.asking_only_cards || 0)) ? 'warn' : ''),
     t.asking_only_cards ? cell('Asking price only', count(t.asking_only_cards, 'card'), 'warn',
       'Only an asking price is known for these cards. An asking price is not a value, so they add nothing to the total.') : null,
-    t.stale_cards ? cell('Old prices', count(t.stale_cards, 'card'), 'warn', 'These cards are priced from old data. Their value may be out of date.') : null);
+    t.stale_cards ? cell('Old prices', count(t.stale_cards, 'card'), 'warn', 'These cards are priced from old data. Their value may be out of date.') : null,
+    t.projected_cards ? cell('Projected', price(t.projected_cents), 'warn',
+      'Part of the value: ' + count(t.projected_cards, 'card') + ' with no sale of their own, priced from sales of similar cards.') : null);
 }
 
 function drawPager(data) {

@@ -50,12 +50,14 @@ function summary(sm) {
   const hints = [];
   if (noData > 0) hints.push(count(noData, 'card') + (noData === 1 ? ' has' : ' have') + ' no price data. They are left out of the value, not counted as $0.');
   if (asking > 0) hints.push(count(asking, 'card') + (asking === 1 ? ' has' : ' have') + ' only an asking price and no sold-based price. An asking price is not a value, so ' + (asking === 1 ? 'it adds' : 'they add') + ' nothing to the total.');
+  if (sm.projected_cards) hints.push(price(sm.projected_cents) + ' of the value is projected: ' + count(sm.projected_cards, 'card') + (sm.projected_cards === 1 ? ' has' : ' have') + ' no sale of their own, so the price comes from sales of similar cards (open a card to see which). A price you type in replaces it.');
   if (sm.stale_cards) hints.push(count(sm.stale_cards, 'card') + (sm.stale_cards === 1 ? ' is' : ' are') + ' priced from old data' + (sm.oldest_price_on ? ' (the oldest price is from ' + day(sm.oldest_price_on) + ')' : '') + ', so the total may be out of date.');
   if (Number(li.market_cards) || Number(li.asking_cards)) hints.push("Market price total and Asking price total add up TCGplayer's own numbers for each card's exact printing and edition, as listed for a Near Mint copy. They are not adjusted for condition and leave out graded cards. The collection value is the app's own estimate.");
   if (noCost > 0) hints.push(count(noCost, 'card') + (noCost === 1 ? ' has' : ' have') + ' no cost entered. An unknown cost is not counted as 0: those cards are left out of What you paid and out of the gain.');
   return [
     h('div', { class: 'stats art-host art-hero', id: 'value-stats' },
-      tileBox('Collection value', price(sm.total_cents), 'big', sm.price_on ? 'newest price from ' + day(sm.price_on) : (sm.as_of ? 'worked out ' + day(sm.as_of) : '')),
+      tileBox('Collection value', price(sm.total_cents), 'big', [sm.price_on ? 'newest price from ' + day(sm.price_on) : (sm.as_of ? 'worked out ' + day(sm.as_of) : ''),
+        sm.projected_cards ? 'of which projected: ' + price(sm.projected_cents) : ''].filter(Boolean).join(' · ')),
       tileBox('What you paid', cards - noCost > 0 ? money(sm.cost_cents) : 'not entered', '', noCost ? count(noCost, 'card') + ' with no cost entered' : 'every card has a cost'),
       tileBox('Gain', sm.gain_cents == null ? 'not known' : gain(sm.gain_cents), sm.gain_cents == null ? '' : (sm.gain_cents < 0 ? 'neg' : 'pos'),
         'on the ' + count(sm.gain_cards, 'card') + ' with both a price and a cost'),

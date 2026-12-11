@@ -230,7 +230,8 @@ The tests use made-up cards and temporary folders. They never touch your collect
 - It cannot prove a card is real. You can flag a card as a suspected fake or proxy yourself.
 - It does not pick the rarity for you. Look-alike rarities need your eyes; the app shows a guide.
 - It has no sold-listing data from eBay or TCGplayer. No lawful source offers it for free. A card with
-  only an asking price gets no value.
+  only an asking price gets no value, unless similar cards sold: then it gets a price projected from those
+  sales, marked as projected.
 - Japanese (OCG) cards have no automatic price source yet. You can type in prices you saw.
 
 ## Licence

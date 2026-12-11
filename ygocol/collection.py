@@ -472,6 +472,7 @@ _VIEW = (
     "ic.est_cents, ic.low_cents, ic.high_cents, ic.confidence, ic.basis, ic.as_of, "
     + money.STALE_SQL + " AS stale, " + money.PRICE_ON_SQL + " AS price_on, "
     + money.ASKING_SQL + " AS asking_cents, json_extract(ic.detail_json, '$.asking.label') AS asking_label, "
+    + money.PROJECTED_SQL + " AS projected, "
     "json_extract(ic.detail_json, '$.asking.observed_on') AS asking_on, "
     + money.LISTED_ASKING_SQL + " AS tcg_low_cents, " + money.LISTED_ASKING_ON_SQL + " AS tcg_low_on, "
     "ic.est_cents * i.quantity AS total_value_cents, " + _COST + " AS cost_total_cents, "
@@ -535,11 +536,13 @@ def _view(row, photos_on=False) -> dict:
     out["is_manual"] = bool(out["is_manual"])
     out["cost_known"] = bool(out["cost_known"])
     out["stale"] = bool(out["stale"])
+    out["projected"] = bool(out["projected"])
     if out["status"] != "owned":                     # today's estimate says nothing about a card that left
         for key in ("est_cents", "low_cents", "high_cents", "confidence", "basis", "as_of", "price_on",
                     "asking_cents", "asking_label", "asking_on", "total_value_cents"):
             out[key] = None
         out["stale"] = False
+        out["projected"] = False
     out["product_count"] = 0
     out["product_pick_open"] = False
     return out

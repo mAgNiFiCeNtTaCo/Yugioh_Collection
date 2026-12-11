@@ -41,6 +41,15 @@ export function estimateSentence(it, est) {
     parts.push((a.count > 1 ? 'Asking prices only (' + a.count + ' of them, middle ' + price(a.cents) + ', newest ' + day(a.observed_on) + ')'
       : 'Asking price only: ' + price(a.cents) + ' on ' + day(a.observed_on)) + (a.label ? ', from ' + a.label : '') + (/[.!?]$/.test(a.label || '') ? '' : '.'));
     parts.push('An asking price is what a seller wants, not what the card sold for, so this card adds nothing to the collection total.');
+  } else if (est && est.projected && est.value_cents != null) {
+    const p = est.projected;
+    parts.push(who + ': projected ' + price(est.value_cents) + ' (range ' + price(est.low_cents) + ' to ' + price(est.high_cents) + ', confidence: low)' +
+      (p.graded_floor ? ', the price of an ungraded copy, as a floor for the ' + p.graded_floor : '') + '.');
+    parts.push('No sale of this exact card is known. Similar sales: ' + (p.pair_count === 1 ? 'one other ' : p.pair_count + ' other ') + p.rarity +
+      (p.pair_count === 1 ? ' card' : ' cards') + ' sold for about ' + (p.ratio_words || p.ratio) + 'x the same card\'s ' + p.from_rarity + ' (' +
+      listOf(p, 'pairs').slice(0, 5).map((s) => s.name + ' ' + price(s.cents) + ' vs ' + price(s.base_cents)).join('; ') + (p.pair_count > 5 ? '; and more' : '') + ').');
+    parts.push('This card\'s ' + p.from_rarity + ' sells for ' + price(p.base.cents) + ' (TCGplayer market price, ' + day(p.base.on) + ').' +
+      (p.capped ? ' Lowered to its cheapest TCGplayer listing.' : ''));
   } else if (!est || est.value_cents == null) {
     parts.push(who + ': no price data.');
     if (est && est.basis && est.basis !== 'no price data') parts.push(est.basis + '.');
@@ -429,7 +438,8 @@ function draw(it) {
     ];
   if (owned) {
     const askingOnly = it.est_cents == null && it.asking_cents != null;
-    facts.push(['Value each', askingOnly ? 'no sold-based price' : price(it.est_cents) + (it.stale && it.est_cents != null ? ' (old price' + (it.price_on ? ', ' + day(it.price_on) : '') + ')' : '')],
+    facts.push(['Value each', askingOnly ? 'no sold-based price' : price(it.est_cents) + (it.projected && it.est_cents != null ? ' (projected from similar sales)'
+      : it.stale && it.est_cents != null ? ' (old price' + (it.price_on ? ', ' + day(it.price_on) : '') + ')' : '')],
       ['Total value', it.est_cents == null ? (askingOnly ? 'not counted' : price(null)) : price(it.total_value_cents)]);
     if (askingOnly) facts.push(['Asking price', price(it.asking_cents) + (it.asking_on ? ' on ' + day(it.asking_on) : '') + ' (not a value)']);
   } else if (it.status === 'sold') {

@@ -139,6 +139,7 @@ class State:
                             "flagged_fake": n == 6, "language": "JP" if n % 17 == 0 else "EN"}, est)
         self.items[15]["_asking"] = 4200          # no sold-based price, only an asking price
         self.items[2]["_stale"] = True            # priced from old data
+        self.items[5]["_projected"] = True        # no sale of its own: projected from similar sales
         # two rows that are the same exact card: the Duplicates view offers to merge them
         for q in (1, 2):
             self._new_item({"printing_id": pids[1], "edition": "1st Edition", "condition": "NM", "quantity": q,
@@ -218,7 +219,8 @@ class State:
                  price_on=None if est is None else ("2026-10-01" if item.get("_stale") else "2026-12-08"),
                  asking_cents=asking, asking_on="2026-12-08" if asking else None,
                  asking_label="Lowest TCGplayer asking price" if asking else None,
-                 tcg_low_cents=None if est is None else int(est * 0.85), tcg_low_on=None if est is None else "2026-12-08")
+                 tcg_low_cents=None if est is None else int(est * 0.85), tcg_low_on=None if est is None else "2026-12-08",
+                 projected=bool(item.get("_projected")) and est is not None)
         # a cost that was not entered is unknown: no gain, no profit
         if not known:
             v["gain_cents"] = None
@@ -374,6 +376,8 @@ def totals_of(rows, status="owned"):
                gain_cents=sum(r["gain_cents"] for r in both) if both else None,
                asking_only_cards=sum(r["quantity"] for r in rows if r["est_cents"] is None and r["asking_cents"]),
                stale_cards=sum(r["quantity"] for r in priced if r["stale"]),
+               projected_cards=sum(r["quantity"] for r in priced if r["projected"]),
+               projected_cents=sum(r["total_value_cents"] for r in priced if r["projected"]),
                price_on=max((r["price_on"] for r in priced), default=None),
                oldest_price_on=min((r["price_on"] for r in priced), default=None), as_of=NOW)
     return out
@@ -405,6 +409,19 @@ def estimate(item):
             {"source": "cardmarket", "label": "Cardmarket trend", "kind": "guide", "usd_cents": int(est * 1.05),
              "observed_on": "2026-11-20", "used": True, "why_not": "", "stale": True,
              "original": {"amount_cents": int(est * 0.9), "currency": "EUR", "fx_rate": 1.1667, "fx_date": "2026-11-20"}}]
+    if v.get("projected"):
+        p = {"cents": est, "low_cents": int(est * 0.9), "high_cents": int(est * 1.1), "on": "2026-12-08",
+             "rarity": "Grand Master Rare", "from_rarity": "Starlight Rare", "edition": "1st Edition", "ratio": 22.0,
+             "ratio_words": "22", "pair_count": 2, "dropped_count": 0, "capped": False, "dropped": [],
+             "base": {"set_code": v["set_code"], "rarity": "Starlight Rare", "cents": max(1, est // 22), "on": "2026-12-08"},
+             "pairs": [{"set_code": "TEST-EN901", "name": "Sample Dragon", "cents": 200000, "base_cents": 9800, "ratio": 20.41,
+                        "on": "2026-12-08"},
+                       {"set_code": "TEST-EN902", "name": "Made-Up Launcher", "cents": 250000, "base_cents": 10600,
+                        "ratio": 23.58, "on": "2026-12-08"}]}
+        return {"value_cents": est, "low_cents": p["low_cents"], "high_cents": p["high_cents"], "confidence": "low",
+                "basis": "projected from similar sales: 2 Grand Master Rare cards sold for about 22x their Starlight Rare",
+                "stale": False, "price_on": "2026-12-08", "asking": None, "as_of": NOW, "sources": [], "projected": p,
+                "assumptions": ["No sale of this exact card is known, so the price is projected from similar sales."]}
     value = est if est is not None else sources[0]["usd_cents"]
     return {"value_cents": value, "low_cents": int(value * 0.9), "high_cents": int(value * 1.1),
             "confidence": v["confidence"] or "low", "basis": "TCGplayer market price", "stale": v["stale"],
@@ -904,6 +921,7 @@ def r_summary(q, body, p):
     t = data["totals"]
     out = {k: t[k] for k in ("cost_cents", "gain_cents", "gain_cards", "gain_value_cents", "gain_cost_cents",
                              "cost_unknown_cards", "cards", "priced", "unpriced", "asking_only_cards", "stale_cards",
+                             "projected_cards", "projected_cents",
                              "price_on", "oldest_price_on", "as_of")}
     out.update(total_cents=t["value_cents"],
                change={"1d": {"cents": 1234, "pct": 0.4, "since": "2026-12-07", "exact": True, "price_cents": 1000,

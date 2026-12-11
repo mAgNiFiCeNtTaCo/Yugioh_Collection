@@ -231,9 +231,8 @@ The rules, in order:
 1. **Only prices for your exact card count**: same set code, rarity, edition and language. A lot, a
    playset or another printing is left out.
 2. **Sold prices count more than asking prices.** TCGplayer's market price counts as sold-based, because
-   it is worked out from recent sales. If asking prices are all there is, the card gets no value: the
-   asking price is shown on its own line with its source and date, and the card adds nothing to your
-   total.
+   it is worked out from recent sales. If asking prices are all there is, the asking price is shown on
+   its own line with its source and date and is never the value (see rule 10 for what happens then).
 3. **Newer prices count more.** A price loses half its weight every 14 days. Prices older than 180 days
    are ignored unless nothing else exists, and are then marked as old.
 4. **Prices far from the rest are removed** before the estimate is taken.
@@ -243,13 +242,28 @@ The rules, in order:
    Played 70%, Heavily Played 50%, Damaged 35%. These percentages are the app's own assumption. You can
    change them in Settings.
 7. **Graded cards are priced only from graded prices** of the same grading company and grade. Without
-   such a price a graded card shows "no price data".
+   such a price a graded card gets the projection of rule 10 for an ungraded copy, as a floor, or else
+   shows "no price data".
 8. **Other currencies are converted** with the European Central Bank rate, and the rate's date is shown.
 9. **Confidence** is high only when at least three prices from at least two separate sources agree and one
    is recent. One recent TCGplayer market price alone is medium. Old prices only: low.
+10. **No sale of the card itself: a projected price from similar sales.** Some cards are so rare that
+   TCGplayer has never recorded a sale, like most Grand Master Rares. Then the app looks at the same card
+   in another rarity that does sell (for example its Starlight Rare) and at other cards that sold in BOTH
+   rarities. If two Grand Master Rares sold for about 20 and 24 times their Starlight Rare, and your card's
+   Starlight Rare sells for $124, your Grand Master Rare is projected at about 22 x $124 = $2,725. It needs
+   at least two such sales from the last 30 days that agree within 3 times each other; a sale far off the
+   rest (a $20 Grand Master Rare) is left out. The projection is never above the card's own cheapest
+   TCGplayer listing. Confidence is always low, the card and the totals say **projected**, and the card
+   page lists the sales it came from. For a graded card it is the price of an ungraded copy, used as a
+   floor. A price you type in replaces it.
 
-**No price data** means no allowed source has a price for that exact card. The app does not guess, and
-the card adds nothing to your total.
+**No price data** means no allowed source has a price for that exact card and nothing similar sold. The
+app does not guess, and the card adds nothing to your total.
+
+**Projected** prices count in your collection value. The Value tab shows how much of the total is
+projected, and the Collection tab has a **Projected** box, so you always see how much rests on similar
+sales.
 
 The boxes above your collection keep the gaps in view: how many cards have no cost entered, no price
 data, an asking price only, or an old price. Gain is worked out only over cards that have both a price

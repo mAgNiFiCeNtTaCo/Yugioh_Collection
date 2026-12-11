@@ -93,6 +93,8 @@ COST_KNOWN_SQL = "(i.paid_total_cents IS NOT NULL)"
 STALE_SQL = "COALESCE(json_extract(ic.detail_json, '$.stale'), 0)"
 PRICE_ON_SQL = "json_extract(ic.detail_json, '$.price_on')"
 ASKING_SQL = "json_extract(ic.detail_json, '$.asking.cents')"
+# the value is a projection from similar sales (projection.py), not a price of the card itself
+PROJECTED_SQL = "(json_extract(ic.detail_json, '$.projected.cents') IS NOT NULL)"
 # gain or profit of one row; NULL when it cannot be worked out (no cost entered, no price, no sale amount)
 GAIN_SQL = ("(CASE WHEN i.paid_total_cents IS NULL THEN NULL "
             "WHEN i.status = 'sold' THEN i.sold_total_cents - COALESCE(i.sold_fees_cents, 0) - " + COST_SQL + " "
@@ -113,6 +115,10 @@ _OWNED = (
     "AS gain_cost_cents, "
     "COALESCE(SUM(CASE WHEN ic.est_cents IS NULL AND " + ASKING_SQL + " IS NOT NULL THEN i.quantity ELSE 0 END), 0) "
     "AS asking_only_cards, "
+    "COALESCE(SUM(CASE WHEN ic.est_cents IS NOT NULL AND " + PROJECTED_SQL + " THEN i.quantity ELSE 0 END), 0) "
+    "AS projected_cards, "
+    "COALESCE(SUM(CASE WHEN ic.est_cents IS NOT NULL AND " + PROJECTED_SQL + " THEN ic.est_cents * i.quantity "
+    "ELSE 0 END), 0) AS projected_cents, "
     "COALESCE(SUM(CASE WHEN ic.est_cents IS NOT NULL AND " + STALE_SQL + " THEN i.quantity ELSE 0 END), 0) "
     "AS stale_cards, "
     "MAX(CASE WHEN ic.est_cents IS NOT NULL THEN " + PRICE_ON_SQL + " END) AS price_on, "
@@ -140,7 +146,8 @@ def owned_totals(conn, source=None, params=(), group=None):
     -> {"rows", "cards", "priced", "unpriced", "value_cents" (None when nothing is priced), "cost_cents" (of
     the cards that have a cost entered), "cost_unknown_cards", "gain_cents" (value minus cost over the cards
     that have BOTH a price and a cost; None when there is no such card), "gain_cards", "gain_value_cents",
-    "gain_cost_cents", "asking_only_cards" (no value, only an asking price; part of unpriced), "stale_cards"
+    "gain_cost_cents", "asking_only_cards" (no value, only an asking price; part of unpriced), "projected_cards"
+    and "projected_cents" (priced by a projection from similar sales; part of priced and value_cents), "stale_cards"
     (priced from old data), "price_on" (newest price date), "oldest_price_on", "as_of"}"""
     source = source or (OWNED_FROM + " WHERE i.status = 'owned'")
     if group is None:

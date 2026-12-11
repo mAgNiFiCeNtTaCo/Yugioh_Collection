@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import paths
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
 DEFAULT_LISTS = ["Binder", "Deck", "For sale", "Whatnot stock", "Graded"]
 
@@ -83,7 +83,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
                     "SELECT item_id FROM change_log WHERE action = 'edit' AND undone = 0 AND ("
                     "json_extract(before_json, '$.image_id') IS NOT json_extract(after_json, '$.image_id') OR "
                     "json_extract(before_json, '$.cutout') IS NOT json_extract(after_json, '$.cutout')))")
-            # later versions: add "if version < 5:" lines here (a new database gets everything from schema.sql)
+            if version < 5 and "ask_cents" not in columns:
+                # version 5 (2026-12-10): the owner's own asking price for one copy (never the value)
+                conn.execute("ALTER TABLE items ADD COLUMN ask_cents INTEGER")
+            # later versions: add "if version < 6:" lines here (a new database gets everything from schema.sql)
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
     except BaseException:
         conn.execute("ROLLBACK")

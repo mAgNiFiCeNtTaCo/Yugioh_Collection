@@ -131,6 +131,7 @@ export function itemForm(opts) {
   const fee = h('input', { type: 'text', name: 'grading_fee', inputmode: 'decimal', placeholder: '0.00', value: item ? centsToInput(item.grading_fee_cents) : '' });
   const ship = h('input', { type: 'text', name: 'grading_ship', inputmode: 'decimal', placeholder: '0.00', value: item ? centsToInput(item.grading_ship_cents) : '' });
   const insurance = h('input', { type: 'text', name: 'insurance', inputmode: 'decimal', placeholder: '0.00', value: item ? centsToInput(item.insurance_cents) : '' });
+  const ask = h('input', { type: 'text', name: 'ask', inputmode: 'decimal', placeholder: '0.00', value: item ? centsToInput(item.ask_cents) : '' });
   const acquired = h('input', { type: 'date', name: 'acquired_on', value: item ? (item.acquired_on || '') : today() });
   const notes = h('textarea', { name: 'notes', rows: '2', maxlength: '2000' });
   notes.value = item && item.notes ? item.notes : '';
@@ -145,6 +146,7 @@ export function itemForm(opts) {
     h('label', { class: 'tick' }, graded, 'Graded (in a slab)'),
     gradedBox,
     h('div', { class: 'form-row' }, field('Grading fee', fee), field('Grading shipping', ship), field('Insurance', insurance)),
+    field('Your asking price (each)', ask, 'What you want for one copy. Shown on the card; it never changes the value.'),
     h('label', { class: 'tick' }, extended, 'Extended art (the picture goes past its frame)'),
     h('label', { class: 'tick' }, fake, 'Flag as fake / proxy'),
     field('Notes', notes));
@@ -208,6 +210,7 @@ export function itemForm(opts) {
       body.grading_fee_cents = cents(fee, 'Grading fee');
       body.grading_ship_cents = cents(ship, 'Grading shipping');
       body.insurance_cents = cents(insurance, 'Insurance');
+      body.ask_cents = cents(ask, 'Your asking price');
     } catch (e) {
       more.open = true;
       return fail(e.message);

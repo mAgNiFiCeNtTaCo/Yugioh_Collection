@@ -42,7 +42,7 @@ ITEM_COLUMNS = (
     "item_id", "printing_id", "manual_id", "edition", "language", "condition", "quantity", "list_id", "is_graded",
     "grader", "grade", "cert_number", "extended_art", "image_id", "tcg_product_id", "flagged_fake", "notes",
     "photo", "cutout", "picture_pick", "paid_total_cents", "grading_fee_cents", "grading_ship_cents",
-    "insurance_cents", "acquired_on", "status",
+    "insurance_cents", "ask_cents", "acquired_on", "status",
     "sold_total_cents", "sold_fees_cents", "sold_on", "sold_platform", "created_at", "updated_at",
 )
 COST_COLUMNS = ("paid_total_cents", "grading_fee_cents", "grading_ship_cents", "insurance_cents")
@@ -50,7 +50,7 @@ INPUT_FIELDS = (
     "printing_id", "manual_id", "edition", "language", "condition", "quantity", "list_id", "is_graded", "grader",
     "grade", "cert_number", "extended_art", "image_id", "tcg_product_id", "flagged_fake", "notes", "photo",
     "cutout", "picture_pick", "paid_total_cents", "grading_fee_cents", "grading_ship_cents", "insurance_cents",
-    "acquired_on",
+    "ask_cents", "acquired_on",
 )
 SOLD_FIELDS = ("sold_total_cents", "sold_fees_cents", "sold_on", "sold_platform")
 UNDOABLE = ("add", "edit", "delete", "restore", "merge", "move", "sell", "import", "link")
@@ -75,6 +75,7 @@ LABELS = {
     "picture_pick": "picture",
     "paid_total_cents": "price paid",
     "grading_fee_cents": "grading fee", "grading_ship_cents": "grading shipping", "insurance_cents": "insurance",
+    "ask_cents": "your asking price",
     "acquired_on": "date bought", "sold_total_cents": "sold for", "sold_fees_cents": "selling fees",
     "sold_on": "date sold", "sold_platform": "place it was sold",
 }
@@ -422,6 +423,8 @@ def _clean(conn, fields: dict, base: dict | None) -> dict:
     for key in COST_COLUMNS:
         if key in fields:
             row[key] = _cents(fields[key], key)
+    if "ask_cents" in fields:                       # what the owner asks for one copy; never the value
+        row["ask_cents"] = _cents(fields["ask_cents"], "ask_cents")
     if "acquired_on" in fields:
         row["acquired_on"] = _date(fields["acquired_on"], "acquired_on")
 

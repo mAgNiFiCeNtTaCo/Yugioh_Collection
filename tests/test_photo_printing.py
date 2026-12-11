@@ -527,7 +527,7 @@ class OrderRule(Data):
         self.conn.close()
         self.conn = db.connect()
         self.assertEqual(self.conn.execute("PRAGMA user_version").fetchone()[0], db.SCHEMA_VERSION)
-        self.assertEqual(db.SCHEMA_VERSION, 4)
+        self.assertEqual(db.SCHEMA_VERSION, 5)
         rows = {r["item_id"]: r for r in self.conn.execute("SELECT * FROM items")}
         self.assertEqual((rows[guessed]["picture_pick"], rows[guessed]["image_id"]), (None, 11))
         self.assertEqual((rows[chosen]["picture_pick"], rows[chosen]["image_id"]), ("art", 2))

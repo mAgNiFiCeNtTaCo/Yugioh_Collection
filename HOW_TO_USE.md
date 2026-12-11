@@ -261,6 +261,10 @@ The rules, in order:
 **No price data** means no allowed source has a price for that exact card and nothing similar sold. The
 app does not guess, and the card adds nothing to your total.
 
+**Your asking price.** Under **Edit this card**, **Your asking price (each)** is what you want for one copy
+(for a Whatnot listing, say). The card page and the Collection tile show it as **Your ask**. It is yours,
+not market data, so it never changes the value or the totals.
+
 **Projected** prices count in your collection value. The Value tab shows how much of the total is
 projected, and the Collection tab has a **Projected** box, so you always see how much rests on similar
 sales.

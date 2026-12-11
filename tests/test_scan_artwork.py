@@ -557,13 +557,13 @@ class Upgrade(unittest.TestCase):
             self.assertNotIn(column, columns)
         return item["item"]["item_id"], item["change_id"]
 
-    def test_schema_version_is_4(self):
-        self.assertEqual(db.SCHEMA_VERSION, 4)                # 3 added the cut-out; 4 the owner's picture choice (F6)
+    def test_schema_version_is_5(self):
+        self.assertEqual(db.SCHEMA_VERSION, 5)                # 3 added the cut-out; 4 the owner's picture choice (F6); 5 their own asking price
 
     def test_upgrade_from_schema_2_keeps_every_row_as_it_was(self):
         item_id, change_id = self.older(2, ["cutout"])
         conn = db.connect()
-        self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 4)
+        self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 5)
         self.assertIn("cutout", [r[1] for r in conn.execute("PRAGMA table_info(items)")])
         view = collection.get_item(conn, item_id)
         self.assertEqual((view["own_image_id"], view["image_id"], view["cutout"], view["picture"], view["quantity"]),
@@ -596,7 +596,7 @@ class Backups(Data):
         import zipfile
         with zipfile.ZipFile(made["path"]) as z:
             self.assertEqual(sorted(z.namelist()), sorted(["collection.db", "manifest.json", "photos/" + name, "photos/" + cut]))
-            self.assertEqual(json.loads(z.read("manifest.json"))["schema_version"], 4)
+            self.assertEqual(json.loads(z.read("manifest.json"))["schema_version"], 5)
         (paths.photos_dir() / cut).unlink()
         collection.update_item(self.conn, item["item_id"], {"image_id": 12, "cutout": None})
         self.conn.close()

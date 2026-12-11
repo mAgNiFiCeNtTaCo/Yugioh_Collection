@@ -140,6 +140,7 @@ class State:
         self.items[15]["_asking"] = 4200          # no sold-based price, only an asking price
         self.items[2]["_stale"] = True            # priced from old data
         self.items[5]["_projected"] = True        # no sale of its own: projected from similar sales
+        self.items[5]["ask_cents"] = 10000000     # the owner's own asking price: shown, never the value
         # two rows that are the same exact card: the Duplicates view offers to merge them
         for q in (1, 2):
             self._new_item({"printing_id": pids[1], "edition": "1st Edition", "condition": "NM", "quantity": q,
@@ -175,7 +176,7 @@ class State:
                 "condition": "NM", "quantity": 1, "list_id": None, "is_graded": False, "grader": None, "grade": None,
                 "cert_number": None, "extended_art": False, "image_id": None, "flagged_fake": False, "notes": None,
                 "tcg_product_id": None, "photo": None, "paid_total_cents": None, "grading_fee_cents": None, "grading_ship_cents": None,
-                "insurance_cents": None, "acquired_on": TODAY, "status": "owned", "sold_total_cents": None,
+                "insurance_cents": None, "ask_cents": None, "acquired_on": TODAY, "status": "owned", "sold_total_cents": None,
                 "sold_fees_cents": None, "sold_on": None, "sold_platform": None, "created_at": NOW, "updated_at": NOW,
                 "_est": est, "_asking": None, "_stale": False}
         for k, v in fields.items():

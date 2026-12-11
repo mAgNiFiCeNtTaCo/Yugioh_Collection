@@ -448,11 +448,13 @@ class PageTest(unittest.TestCase):
         self.assertIn("old price, 2026-10-01", whole)
         # a price projected from similar sales says so, on the tile and on the card
         browser.wait("document.querySelector('.tile .badge-projected')", what="the projected mark")
+        self.assertIn("Your ask $100,000.00", browser.js("document.querySelector('.tile .badge-projected').closest('.tile').textContent"))
         browser.js("document.querySelector('.tile .badge-projected').closest('.tile').click()")
         said = browser.wait("document.querySelector('#est-sentence') && document.querySelector('#est-sentence').textContent.includes('projected') && document.querySelector('#est-sentence').textContent")
         self.assertIn("No sale of this exact card is known. Similar sales: 2 other Grand Master Rare cards sold for about 22x", said)
         self.assertIn("Sample Dragon $2,000.00 vs $98.00", said)
         self.assertIn("(projected from similar sales)", self.text(".facts"))
+        self.assertIn("$100,000.00 each (not the value)", self.text(".facts"))
         browser.key("Escape")
         browser.wait("document.querySelector('#card-panel') ? document.querySelector('#card-panel').hidden : true", what="the card to close")
         browser.js("Array.from(document.querySelectorAll('.tile')).find(t => t.querySelector('.v-each').textContent === 'no sold-based price').click()")

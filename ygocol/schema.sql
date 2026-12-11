@@ -199,6 +199,7 @@ CREATE TABLE IF NOT EXISTS items (
   grading_fee_cents INTEGER,
   grading_ship_cents INTEGER,
   insurance_cents INTEGER,
+  ask_cents INTEGER,                            -- the owner's own asking price for ONE copy; NULL = none. Never a value
   acquired_on TEXT,
   status TEXT NOT NULL DEFAULT 'owned',         -- 'owned' | 'sold' | 'deleted'
   -- filled when status = 'sold'

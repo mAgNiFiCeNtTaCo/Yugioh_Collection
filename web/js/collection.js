@@ -71,6 +71,9 @@ function badges(it) {
 // copies (it is a raw-card number), not on the Sold and Deleted views, and only from a server that sends it.
 function askLine(it) {
   if (st.view !== 'owned' && st.view !== 'duplicates') return null;
+  const mine = it.ask_cents == null ? null : h('p', { class: 'tile-ask tile-my-ask', title: 'Your own asking price for one copy. It is not the value.' },
+    'Your ask ', h('strong', { text: price(it.ask_cents) }));
+  if (mine) return mine;
   if (it.is_graded || it.tcg_low_cents == null || it.est_cents == null) return null;
   return h('p', { class: 'tile-ask', title: 'The lowest price a seller asks on TCGplayer for this printing and edition, Near Mint' + (it.tcg_low_on ? ', seen ' + day(it.tcg_low_on) : '') + '. What sellers ask, not what buyers paid.' },
     'TCGplayer lowest ask ', h('strong', { text: price(it.tcg_low_cents) }));

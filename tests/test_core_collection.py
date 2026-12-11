@@ -668,5 +668,33 @@ class ValuationHook(unittest.TestCase):
             support.drop_data(folder)
 
 
+class OwnAskingPrice(Base):
+    """The owner's own asking price for one copy (schema version 5): kept, checked, never the value."""
+
+    def test_kept_changed_and_cleared(self):
+        item = self.add(ask_cents=10000000)["item"]
+        self.assertEqual(item["ask_cents"], 10000000)
+        self.assertIsNone(item["est_cents"])                    # an asking price is never the value
+        got = collection.update_item(self.conn, item["item_id"], {"ask_cents": 7500000})
+        self.assertEqual(self.row(item["item_id"])["ask_cents"], 7500000)
+        said = self.conn.execute("SELECT summary FROM change_log WHERE change_id = ?", (got["change_id"],)).fetchone()[0]
+        self.assertIn("your asking price", said)
+        collection.update_item(self.conn, item["item_id"], {"ask_cents": None})
+        self.assertIsNone(self.row(item["item_id"])["ask_cents"])
+
+    def test_checked_like_any_amount(self):
+        self.refused(lambda: self.add(ask_cents=-1), "your asking price", "negative")
+        self.refused(lambda: self.add(ask_cents="100"), "your asking price", "whole cents")
+        self.refused(lambda: self.add(ask_cents=collection.MAX_CENTS + 1), "too large")
+
+    def test_an_older_database_gets_the_column(self):
+        self.conn.execute("ALTER TABLE items DROP COLUMN ask_cents")
+        self.conn.execute("PRAGMA user_version = 4")
+        self.conn.close()
+        self.conn = db.connect()
+        self.assertEqual(self.conn.execute("PRAGMA user_version").fetchone()[0], 5)
+        self.assertIn("ask_cents", [r[1] for r in self.conn.execute("PRAGMA table_info(items)")])
+
+
 if __name__ == "__main__":
     unittest.main()

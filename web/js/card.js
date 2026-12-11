@@ -442,6 +442,7 @@ function draw(it) {
       : it.stale && it.est_cents != null ? ' (old price' + (it.price_on ? ', ' + day(it.price_on) : '') + ')' : '')],
       ['Total value', it.est_cents == null ? (askingOnly ? 'not counted' : price(null)) : price(it.total_value_cents)]);
     if (askingOnly) facts.push(['Asking price', price(it.asking_cents) + (it.asking_on ? ' on ' + day(it.asking_on) : '') + ' (not a value)']);
+    if (it.ask_cents != null) facts.push(['Your asking price', price(it.ask_cents) + ' each (not the value)']);
   } else if (it.status === 'sold') {
     facts.push(['Sold for', money(it.sold_total_cents)], ['Date sold', day(it.sold_on)], ['Place it was sold', it.sold_platform]);
   }

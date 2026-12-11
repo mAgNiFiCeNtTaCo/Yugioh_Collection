@@ -953,6 +953,9 @@ def preview(conn, data: bytes, *, add_duplicates=False, manual_unknown=False, li
     default_list = (None, None)
     if list_id is None:
         list_id = _setting(conn, "default_list_id")
+    if list_id is None:
+        from . import collection
+        list_id = collection.home_list_id(conn)          # every card is in a profile
     if list_id is not None:
         found = conn.execute("SELECT list_id, name FROM lists WHERE list_id = ?", (list_id,)).fetchone()
         if found is None:

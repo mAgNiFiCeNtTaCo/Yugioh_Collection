@@ -111,9 +111,12 @@ export function itemForm(opts) {
   const language = options(h('select', { name: 'language' }), LANGUAGES, start('language', 'default_language', 'EN'));
   const condition = options(h('select', { name: 'condition' }), CONDITIONS, start('condition', 'default_condition', 'NM'));
   const quantity = h('input', { type: 'number', name: 'quantity', min: '1', step: '1', inputmode: 'numeric', value: item ? item.quantity : 1 });
-  const list = options(h('select', { name: 'list_id' }), listOptions('No list'), '');
+  // Every card is in a profile (no "No list"): the chosen profile, else the default, else the first one.
+  const lists = listOptions();
+  const list = options(h('select', { name: 'list_id' }), lists, '');
   const wantList = !item && profileListId() != null ? profileListId() : start('list_id', 'default_list_id', '');
   if (wantList != null && Array.from(list.options).some((op) => op.value === String(wantList))) list.value = String(wantList);
+  else if (lists.length) list.value = lists[0][0];
 
   const graded = h('input', { type: 'checkbox', name: 'is_graded', checked: item ? !!item.is_graded : false });
   const grader = options(h('select', { name: 'grader' }), GRADERS, item && item.grader ? item.grader : 'PSA');
@@ -155,7 +158,7 @@ export function itemForm(opts) {
     h('fieldset', { class: 'rar-set' }, h('legend', { text: 'Rarity' }), rarityBox),
     versionSet,
     h('div', { class: 'form-row' }, field('Edition', edition), field('Condition', condition), field('Language', language)),
-    h('div', { class: 'form-row' }, field('Quantity', quantity), field('List', list)),
+    h('div', { class: 'form-row' }, field('Quantity', quantity), field('Profile', list)),
     more, error,
     h('div', { class: 'form-actions' }, submit,
       opts.onCancel ? h('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: opts.onCancel }) : null,

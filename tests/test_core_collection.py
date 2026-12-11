@@ -72,12 +72,12 @@ class AddAndView(Base):
     def test_defaults_come_from_settings(self):
         item = self.add()["item"]
         self.assertEqual((item["edition"], item["language"], item["condition"], item["quantity"], item["list_id"]),
-                         ("Unknown", "EN", "NM", 1, None))
+                         ("Unknown", "EN", "NM", 1, collection.lists(self.conn)["lists"][0]["list_id"]))  # every card is in a profile
         list_id = collection.lists(self.conn)["lists"][0]["list_id"]
         settings.update(self.conn, {"default_list_id": list_id, "default_language": "JP", "default_condition": "LP"})
         item = self.add("spell")["item"]
         self.assertEqual((item["language"], item["condition"], item["list_id"]), ("JP", "LP", list_id))
-        self.assertEqual(self.add("trap", list_id=None)["item"]["list_id"], None)
+        self.assertEqual(self.add("trap", list_id=None)["item"]["list_id"], list_id)     # none picked: the default profile
 
     def test_own_picture_must_belong_to_the_card(self):
         item = self.add(image_id=900091)["item"]
@@ -252,7 +252,7 @@ class EditDeleteRestoreUndo(Base):
         a = self.add(quantity=3)["item"]["item_id"]
         b = self.add("spell", merge=False)["item"]["item_id"]
         collection.update_item(self.conn, a, {"condition": "LP"})
-        collection.move_items(self.conn, [a, b], collection.lists(self.conn)["lists"][0]["list_id"])
+        collection.move_items(self.conn, [a, b], collection.lists(self.conn)["lists"][1]["list_id"])
         collection.sell_item(self.conn, a, {"quantity": 1, "sold_total_cents": 100})
         collection.delete_item(self.conn, b)
         collection.restore_item(self.conn, b)
@@ -378,7 +378,9 @@ class MergeMoveDuplicates(Base):
         undone = collection.undo(self.conn, moved["change_id"])
         self.assertEqual(undone["changes"], 2)
         self.assertEqual(self.owned_ids(list_id=target["list_id"]), [])
-        self.assertEqual(self.owned_ids(list_id=0), [a, b])        # 0 = on no list
+        self.assertEqual(self.owned_ids(list_id=collection.lists(self.conn)["lists"][0]["list_id"]), [a, b])
+        self.assertEqual(self.owned_ids(list_id=0), [])            # 0 = on no list: never for a new card
+        self.refused(lambda: collection.move_items(self.conn, [a], None), "always stays in a profile")
 
     def test_import_batch_is_undone_as_one(self):
         kept = self.add(quantity=1)["item"]["item_id"]
@@ -398,8 +400,8 @@ class MergeMoveDuplicates(Base):
     def test_a_failed_write_leaves_no_half_change(self):
         a = self.add()["item"]["item_id"]
         with self.assertRaises(collection.NotFound):
-            collection.move_items(self.conn, [a, 777777], collection.lists(self.conn)["lists"][0]["list_id"])
-        self.assertIsNone(self.row(a)["list_id"])
+            collection.move_items(self.conn, [a, 777777], collection.lists(self.conn)["lists"][1]["list_id"])
+        self.assertEqual(self.row(a)["list_id"], collection.lists(self.conn)["lists"][0]["list_id"])
         self.assertEqual(self.log_count(), 1)
         self.assertFalse(self.conn.in_transaction)
 
@@ -420,14 +422,15 @@ class ListsManualSettings(Base):
         self.refused(lambda: collection.delete_list(self.conn, made["list_id"]), "4 cards", "Move")
         collection.update_list(self.conn, made["list_id"], {"name": "Trades"})
         collection.sell_item(self.conn, a, {"sold_total_cents": 100})
-        collection.move_items(self.conn, [b], None)
+        self.refused(lambda: collection.move_items(self.conn, [b], None), "always stays in a profile")
+        collection.move_items(self.conn, [b], found["Binder"]["list_id"])
         settings.update(self.conn, {"default_list_id": made["list_id"]})
         collection.delete_list(self.conn, made["list_id"])
         self.assertNotIn("Trades", [entry["name"] for entry in collection.lists(self.conn)["lists"]])
         self.assertIsNone(self.row(a)["list_id"])                   # the sold row is kept, without the list
         self.assertEqual(self.row(a)["status"], "sold")
         self.assertIsNone(settings.get(self.conn)["default_list_id"])
-        self.assertEqual(collection.lists(self.conn)["unlisted"]["cards"], 1)
+        self.assertEqual(collection.lists(self.conn)["unlisted"]["cards"], 0)      # owned cards are never unlisted
 
     def test_manual_card_then_link_when_the_printing_appears(self):
         self.refused(lambda: collection.add_manual_card(self.conn, {"name": ""}), "name")
@@ -488,7 +491,7 @@ class FiltersAndPaging(Base):
     def setUp(self):
         super().setUp()
         lists = collection.lists(self.conn)["lists"]
-        self.binder = lists[0]["list_id"]
+        self.binder = lists[1]["list_id"]          # not the first profile: that is where unpicked cards go
         add = self.add
         self.ids = {
             "ultra": add("ultra", quantity=2, edition="1st Edition", paid_total_cents=500, list_id=self.binder),
@@ -694,6 +697,30 @@ class OwnAskingPrice(Base):
         self.conn = db.connect()
         self.assertEqual(self.conn.execute("PRAGMA user_version").fetchone()[0], 5)
         self.assertIn("ask_cents", [r[1] for r in self.conn.execute("PRAGMA table_info(items)")])
+
+
+class EveryCardInAProfile(Base):
+    """The owner's rule of 2026-12-11: a card is never only under All cards."""
+
+    def test_no_profile_picked_means_the_default_else_the_first(self):
+        lists = collection.lists(self.conn)["lists"]
+        self.assertEqual(self.add()["item"]["list_id"], lists[0]["list_id"])
+        settings.update(self.conn, {"default_list_id": lists[2]["list_id"]})
+        self.assertEqual(self.add("spell")["item"]["list_id"], lists[2]["list_id"])
+        self.assertEqual(self.add("trap", list_id=lists[1]["list_id"])["item"]["list_id"], lists[1]["list_id"])
+
+    def test_a_first_profile_is_made_when_there_is_none(self):
+        self.conn.execute("DELETE FROM lists")
+        self.conn.commit()
+        item = self.add()["item"]
+        self.assertEqual(item["list_name"], collection.FIRST_PROFILE)
+
+    def test_never_out_of_every_profile(self):
+        item = self.add()["item"]
+        self.refused(lambda: collection.update_item(self.conn, item["item_id"], {"list_id": None}),
+                     "always stays in a profile")
+        self.refused(lambda: collection.move_items(self.conn, [item["item_id"]], None), "always stays in a profile")
+        self.assertIsNotNone(self.row(item["item_id"])["list_id"])
 
 
 if __name__ == "__main__":

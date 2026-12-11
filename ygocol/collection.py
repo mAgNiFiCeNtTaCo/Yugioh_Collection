@@ -353,6 +353,12 @@ def _clean(conn, fields: dict, base: dict | None) -> dict:
             if "list_id" in fields:
                 raise ValidationError("That list does not exist.")
             row["list_id"] = None
+    if row["list_id"] is None and (base is None or "list_id" in fields):     # every card is in a profile
+        if base is not None and base["list_id"] is not None:
+            raise ValidationError(STAY_IN_PROFILE)
+        row["list_id"] = home_list_id(conn, create=True)
+        if row["list_id"] is None:
+            raise ValidationError(NEED_PROFILE)
 
     # graded details
     if "is_graded" in fields:
@@ -874,9 +880,9 @@ def restore_item(conn, item_id) -> dict:
             raise ValidationError("This card is not deleted, so there is nothing to restore.")
         status = "sold" if before["sold_total_cents"] is not None and before["sold_on"] is not None else "owned"
         after = dict(before, status=status, updated_at=db.now_iso())
-        if after["list_id"] is not None and conn.execute(
+        if after["list_id"] is None or conn.execute(
                 "SELECT 1 FROM lists WHERE list_id = ?", (after["list_id"],)).fetchone() is None:
-            after["list_id"] = None
+            after["list_id"] = home_list_id(conn, create=True)      # its profile is gone: the home profile
         _write(conn, after)
         change_id = _log(conn, item_id, "restore", before, after,
                          "Restored %d x %s" % (before["quantity"], _label(conn, before)))
@@ -960,10 +966,34 @@ def _id_list(item_ids, least=1) -> list:
     return ids
 
 
+FIRST_PROFILE = "My collection"
+NEED_PROFILE = ("Pick which profile this card goes into: choose one of your profiles at the top of the page "
+                "(on the phone, at the top of the Scan tab) and try again.")
+STAY_IN_PROFILE = "A card always stays in a profile. Pick the profile to move it to."
+
+
+def home_list_id(conn, create=False):
+    """The profile a new card goes into when none was picked (the owner's rule of 2026-12-11: every card is
+    in a profile, never only under All cards): the default profile setting, else the first profile in the
+    owner's order. create=True makes a first profile when there is none at all (call it inside the caller's
+    transaction); without it the answer is None then."""
+    pref = settings.get_value(conn, "default_list_id")
+    if pref is not None and conn.execute("SELECT 1 FROM lists WHERE list_id = ?", (pref,)).fetchone():
+        return pref
+    ids = [r[0] for r in conn.execute("SELECT list_id FROM lists ORDER BY sort, list_id LIMIT 1")]
+    if ids:
+        return ids[0]
+    if not ids and create:
+        return conn.execute("INSERT INTO lists (name, sort) VALUES (?, 0)", (FIRST_PROFILE,)).lastrowid
+    return None
+
+
 def move_items(conn, item_ids, list_id) -> dict:
-    """Put rows on another list (None = no list). Answers {"moved": n, "change_id": n|None, "batch_id"}."""
+    """Put rows in another profile. Answers {"moved": n, "change_id": n|None, "batch_id"}."""
     ids = _id_list(item_ids)
-    if list_id is not None and not _is_int(list_id):
+    if list_id is None:
+        raise ValidationError(STAY_IN_PROFILE)
+    if not _is_int(list_id):
         raise ValidationError("The list is not valid.")
     with _tx(conn):
         name = "no list"

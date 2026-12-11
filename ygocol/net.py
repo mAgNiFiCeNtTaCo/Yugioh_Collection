@@ -27,6 +27,8 @@ import hashlib
 import json
 import os
 import re
+import ssl
+import subprocess
 import threading
 import time
 import urllib.error
@@ -183,12 +185,48 @@ def _real_transport(url, headers, timeout):
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, b""
 
 
+_ROOTS_FETCHED = set()          # hosts Windows was asked once (this run) to fetch a missing root for
+
+
+def _send_context(fetch_roots_for=None):
+    """The TLS settings for sending. Python reads Windows' certificate store but cannot make Windows
+    download a root it does not have yet (Apple's push service needed one on 2026-12-11). certifi's list is
+    added when the app has it; otherwise Windows is asked once to fetch the root by connecting itself."""
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except (ImportError, OSError, ssl.SSLError):
+        if fetch_roots_for and os.name == "nt" and fetch_roots_for not in _ROOTS_FETCHED:
+            _ROOTS_FETCHED.add(fetch_roots_for)
+            try:                    # Windows' own HTTPS check fetches a missing root; the reply is not read
+                subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                                "try { Invoke-WebRequest -UseBasicParsing -Method Head -TimeoutSec 15 -Uri "
+                                "$env:YGOCOL_ROOT_URL | Out-Null } catch { }"],
+                               env=dict(os.environ, YGOCOL_ROOT_URL="https://%s/" % fetch_roots_for),
+                               capture_output=True, timeout=40,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            except (OSError, subprocess.SubprocessError):
+                pass
+            ctx = ssl.create_default_context()
+    return ctx
+
+
 def _real_send(url, headers, body, timeout):
     """POST -> (status, headers, body). Raises OSError on network trouble. Redirects are not followed."""
     if OFFLINE or os.environ.get("YGOCOL_OFFLINE"):
         raise NetError("The network is switched off for this copy of the app, so nothing was sent.")
+    try:
+        return _post_once(url, headers, body, timeout, _send_context())
+    except urllib.error.URLError as e:
+        if not isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
+            raise
+    return _post_once(url, headers, body, timeout, _send_context(fetch_roots_for=host_of(url)))
+
+
+def _post_once(url, headers, body, timeout, context):
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-    opener = urllib.request.build_opener(_NoRedirects)
+    opener = urllib.request.build_opener(_NoRedirects, urllib.request.HTTPSHandler(context=context))
     try:
         with opener.open(req, timeout=timeout) as r:
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read(65536)

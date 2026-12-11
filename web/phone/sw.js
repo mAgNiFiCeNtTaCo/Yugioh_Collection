@@ -5,7 +5,7 @@
 // Change ANY phone page file -> give VERSION a new number, then run
 //   python tools/phone_setup.py --stamp-shell
 // (tests/test_phone_shell.py fails when files changed under the same version).
-const VERSION = 'ygocol-phone-v12';
+const VERSION = 'ygocol-phone-v13';
 
 const SHELL = [
   '/',

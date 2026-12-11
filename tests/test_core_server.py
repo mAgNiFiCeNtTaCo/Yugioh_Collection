@@ -300,7 +300,11 @@ class D_CollectionRoutes(ServerCase):
         self.assertEqual(self.post("/api/lists/%d" % made["list_id"], {"name": "Renamed"}, "PATCH")[2]["name"], "Renamed")
         counts = {entry["name"]: entry["cards"] for entry in call("GET", "/api/lists")[2]["lists"]}
         self.assertEqual(counts["Renamed"], 3)
-        self.post("/api/items/move", {"item_ids": [a], "list_id": None})
+        status, _, body = self.post("/api/items/move", {"item_ids": [a], "list_id": None})
+        self.assertEqual(status, 400)                                 # a card always stays in a profile
+        self.assertIn("always stays in a profile", body["error"])
+        home = call("GET", "/api/lists")[2]["lists"][0]["list_id"]
+        self.post("/api/items/move", {"item_ids": [a], "list_id": home})
         self.assertEqual(call("DELETE", "/api/lists/%d" % made["list_id"], headers=OWN)[0], 200)
 
         manual = self.post("/api/manual-cards", {"name": "Route Test Card", "set_code": "TSTL-EN002"})[2]

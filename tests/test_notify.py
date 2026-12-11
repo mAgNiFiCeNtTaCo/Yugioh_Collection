@@ -89,6 +89,25 @@ class SendingDoor(unittest.TestCase):
         self.assertEqual(seen, [(HOOK, b"{}")])
 
 
+class MissingRoot(unittest.TestCase):
+    def test_a_certificate_failure_is_tried_once_more_with_fetched_roots(self):
+        import ssl
+        import urllib.error
+        calls = []
+
+        def post_once(url, headers, body, timeout, context):
+            calls.append(context)
+            if len(calls) == 1:
+                raise urllib.error.URLError(ssl.SSLCertVerificationError("unable to get local issuer certificate"))
+            return 201, {}, b""
+        asked = []
+        with mock.patch.object(net, "OFFLINE", False), mock.patch.dict(os.environ, {"YGOCOL_OFFLINE": ""}), \
+                mock.patch.object(net, "_post_once", post_once), \
+                mock.patch.object(net, "_send_context", lambda fetch_roots_for=None: asked.append(fetch_roots_for)):
+            self.assertEqual(net._real_send(APPLE, {}, b"x", 5)[0], 201)
+        self.assertEqual(asked, [None, "web.push.apple.com"])
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.folder = support.temp_data("ygocol_notify_")

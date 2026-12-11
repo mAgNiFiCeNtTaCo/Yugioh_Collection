@@ -250,8 +250,10 @@ function drawProfiles() {
   $('profiles').replaceChildren(...chips());
   $('cards-profiles').replaceChildren(...chips());     // the same choice, on the Cards tab too
   const name = profileName();
+  const first = lists && lists.length ? lists[0].name : '';
   $('profile-hint').textContent = name ? `Cards you confirm in Review go into ${name}.`
-    : 'Showing every card. Tap a list to see only its cards and to add new cards to it.';
+    : first ? `Showing every card. Cards you confirm go into ${first} unless you pick another profile (or set a default on the PC).`
+      : 'Showing every card.';
 }
 
 // The Blue-Eyes White Dragon art from the PC's card pictures in the corner mark, as on the PC page. Until it

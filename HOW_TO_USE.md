@@ -34,6 +34,10 @@ and the Collection and Value tabs show only that list, and cards you add go into
 everything again. **+ New profile** makes a new list and switches to it. The app remembers your choice
 after a restart. (The **Lists** button on the Collection tab still renames or deletes them.)
 
+Every card is in a profile. A card you add while **All cards** is picked goes into your default profile
+(Backups and Settings) or, without one, the first profile in the row. Cards can move between profiles but
+never out of all of them, and a profile that still holds cards cannot be deleted.
+
 **Lowest asking price.** Under each card's price, the Collection tab shows **TCGplayer lowest ask**: the
 lowest price a seller asks on TCGplayer for that printing and edition in Near Mint. Point at it to see the
 day it was seen. It is what sellers ask, not what buyers paid, so it never counts toward your value.

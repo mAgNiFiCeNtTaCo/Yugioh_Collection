@@ -441,7 +441,7 @@ function keepValue(select, items) {
 // The choices that depend on what the owner owns. A missing route leaves the fixed choices in place.
 async function loadFilterChoices() {
   keepValue(filterInputs.list_id, listOptions());
-  options(el.moveList, listOptions('No list'), el.moveList.value);
+  options(el.moveList, listOptions(), el.moveList.value);
   try {
     const f = await get('/api/ref/filters');
     keepValue(filterInputs.attribute, listOf(f, 'attributes').map(String));
@@ -534,14 +534,14 @@ function build(root) {
     filterBtn.setAttribute('aria-expanded', String(!filters.hidden));
   } }, 'Filters', el.filterCount);
 
-  el.moveList = options(h('select', { 'aria-label': 'List to move to' }), listOptions('No list'), '');
+  el.moveList = options(h('select', { 'aria-label': 'Profile to move to' }), listOptions(), '');
   el.bulkCount = h('strong');
   el.bulk = h('div', { class: 'bulk', hidden: true }, el.bulkCount,
     el.moveList,
     h('button', { type: 'button', class: 'btn btn-small', id: 'bulk-move', text: 'Move to list', onclick: async () => {
       const ids = Array.from(st.selected);
       try {
-        const r = await post('/api/items/move', { item_ids: ids, list_id: el.moveList.value === '' ? null : Number(el.moveList.value) });
+        const r = await post('/api/items/move', { item_ids: ids, list_id: Number(el.moveList.value) });
         st.selected.clear();
         toast('Moved ' + count(ids.length, 'row') + '.', { changeId: r && r.change_id, changeIds: r && r.change_ids });
         changed();

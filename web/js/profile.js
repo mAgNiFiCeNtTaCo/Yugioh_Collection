@@ -1,5 +1,6 @@
 // Profiles: the owner's lists, as a row of buttons under the tabs. One click switches the Collection and
-// Value tabs to that list, and new cards go into it. "All cards" shows everything, as before.
+// Value tabs to that list, and new cards go into it. "All cards" only shows everything: a card added
+// then goes into the default profile, else the first one (every card is in a profile, owner's rule 2026-12-11).
 // The choice is kept in this browser (localStorage), so it is still there after a restart.
 import { h, fill, remember, recall } from './dom.js';
 import { post } from './api.js';
@@ -16,6 +17,13 @@ export function activeProfile() {
 export function profileListId() {
   const id = activeProfile();
   return id ? Number(id) : null;
+}
+
+// The profile a card added under All cards goes into: the default profile setting, else the first one.
+function homeName() {
+  const pref = store.settings && store.settings.default_list_id;
+  const hit = store.lists.find((l) => l.list_id === pref) || store.lists[0];
+  return hit ? hit.name : '';
 }
 
 export function setProfile(id) {
@@ -55,7 +63,7 @@ export function drawProfileBar() {
   fill(bar,
     h('span', { class: 'profile-label', text: 'Profile' }),
     h('span', { class: 'seg', role: 'group', 'aria-label': 'Profiles' },
-      btn('', 'All cards', 'Show every card'),
+      btn('', 'All cards', 'Show every card. Cards added now go into ' + (homeName() || 'your first profile')),
       store.lists.map((l) => btn(String(l.list_id), l.name, 'Show only ' + l.name))),
     h('button', { type: 'button', class: 'btn btn-small', id: 'profile-new', text: '+ New profile', onclick: newProfile }));
   bar.hidden = false;
